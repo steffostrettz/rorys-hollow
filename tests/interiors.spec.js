@@ -40,3 +40,11 @@ test('secret rooms reachable by canvas interaction',async({page})=>{
  }
 });
 test.afterEach(async({page},info)=>{if(info.status!==info.expectedStatus){try{const diagnostic=await page.evaluate(()=>Interior.diagnostics());console.log('MOVEMENT_DIAGNOSTICS '+JSON.stringify(diagnostic));await info.attach('movement-diagnostics',{body:JSON.stringify(diagnostic,null,2),contentType:'application/json'});}catch(e){console.log('Diagnostic unavailable: '+e.message)}}});
+
+test('animation recovers after a single rendering exception',async({page})=>{
+ await page.evaluate(()=>{enterRoom('record');const original=draw;draw=function(){draw=original;throw new Error('Intentional one-frame rendering failure')};});
+ const canvas=page.locator('#world');await canvas.scrollIntoViewIfNeeded();
+ const position=await canvas.evaluate(el=>({x:el.clientWidth*200/320,y:el.clientHeight*244/288}));
+ await canvas.click({position});
+ await expect.poll(()=>page.evaluate(()=>Math.hypot(rx-200,ry-244)),{timeout:8000}).toBeLessThan(10);
+});
