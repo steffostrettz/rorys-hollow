@@ -39,3 +39,4 @@ test('secret rooms reachable by canvas interaction',async({page})=>{
   expect(await page.evaluate(()=>room)).toBe(parent);
  }
 });
+test.afterEach(async({page},info)=>{if(info.status!==info.expectedStatus){try{const diagnostic=await page.evaluate(()=>Interior.diagnostics());console.log('MOVEMENT_DIAGNOSTICS '+JSON.stringify(diagnostic));await info.attach('movement-diagnostics',{body:JSON.stringify(diagnostic,null,2),contentType:'application/json'});}catch(e){console.log('Diagnostic unavailable: '+e.message)}}});
