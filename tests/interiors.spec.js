@@ -4,12 +4,12 @@ for(const id of ['cottage','pub','shop','woodland','record','stairs','printer','
  test(id+' loads artwork and permits movement',async({page},info)=>{
   await page.evaluate(id=>enterRoom(id),id);
   await expect.poll(()=>page.evaluate(async id=>{const im=new Image();im.src='room-'+id+'.webp';try{await im.decode();return im.naturalWidth>0}catch{return false}},id)).toBe(true);
-  const start=await page.evaluate(()=>[rx,ry]);
-  const canvas=page.locator('#world'); const b=await canvas.boundingBox();
-  expect(b).not.toBeNull();
+  const canvas=page.locator('#world');
+  await canvas.scrollIntoViewIfNeeded();
+  await canvas.evaluate(el=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
   const destinations={cottage:[220,244],pub:[128,244],shop:[128,244],woodland:[120,244],record:[200,244],stairs:[120,204],printer:[112,244],library:[208,244],bus:[112,244]};
   const [x,y]=destinations[id];
-  const position={x:b.width*x/320,y:b.height*y/288};
+  const position=await canvas.evaluate((el,[x,y])=>({x:el.clientWidth*x/320,y:el.clientHeight*y/288}),[x,y]);
   if(info.project.name==='desktop')await canvas.click({position});else await canvas.tap({position});
   await expect.poll(()=>page.evaluate(([x,y])=>Math.hypot(rx-x,ry-y),[x,y]),{timeout:8000}).toBeLessThan(10);
   expect(await page.evaluate(()=>room)).toBe(id);
