@@ -17,7 +17,7 @@ function plant(){for(let i=0;i<6&&s.seeds;i++)if(!s.plants[i]){s.seeds--;s.plant
 const profiles=[
 ['Shaz','Pub landlord','Punk knowledge',98,'Pub hospitality',100,'Snack enthusiasm',95],
 ['Fish','Technology wizard','Tech wizardry',100,'Nu-metal knowledge',98,'Loyalty',100],
-['Steph','Shopkeeper','Tram 5 knowledge',0,'Trash music knowledge',96,'Protectiveness',99],
+['Steph','Shopkeeper','Tram 5 knowledge',0,'Sarcasm',96,'Protectiveness',99],
 ['Sarah','Bus driver','Board game strategy',99,'Green Day knowledge',100,'Kindness',100],
 ['Dr Nick','Linguistics expert','Linguistics',100,'Wordplay',98,'Book knowledge',96],
 ['Rory','Very good cat','Cuteness',100,'Box expertise',100,'Mischief',99]];
