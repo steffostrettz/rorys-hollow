@@ -2,7 +2,7 @@ const {test,expect}=require('@playwright/test');
 test.beforeEach(async({page})=>{await page.clock.install({time:new Date('2026-12-17T12:00:00Z')});await page.goto('/');await page.locator('#start').click();});
 test('correct daily answer awards gold exactly once',async({page})=>{
  const before=await page.evaluate(()=>s.gold);
- await page.evaluate(()=>Hollow.start(0));
+ await page.evaluate(()=>{enterRoom('pub');Hollow.resident(0)});
  const answers={'Name a town or village on the Isle of Wight.':'ryde','Name a British punk band formed in the 1970s.':'sex pistols','Name a feature film directed by Quentin Tarantino.':'pulp fiction'};
  const prompt=await page.locator('#modal h2').innerText();
  expect(answers[prompt]).toBeTruthy();
@@ -27,12 +27,13 @@ test('archive practice awards no gold',async({page})=>{
  expect(await page.evaluate(()=>s.gold)).toBe(before);
  expect(await page.evaluate(()=>Object.keys(s.dailyHollow['2026-12-16'].rounds).length)).toBe(0);
 });
-test('seven rounds complete and next day resets',async({page})=>{
- await page.evaluate(()=>{for(let i=0;i<7;i++){Hollow.start(i);Hollow.finish('')}Hollow.results()});
+test('six resident rounds complete and next day resets',async({page})=>{
+ await page.evaluate(()=>{for(let [i,id] of ['pub','cottage','shop','bus','record','cottage'].entries()){enterRoom(id);Hollow.resident(i);Hollow.finish('')}Hollow.scorecard()});
  await expect(page.locator('#modal')).toContainText('1 day streak');
  await page.clock.fastForward(86400000);
  await page.evaluate(()=>Hollow.menu());
- await expect(page.locator('#modal')).toContainText('0/7 complete');
+ await expect(page.locator('#modal')).toContainText('0/6 residents visited');
+ await page.evaluate(()=>Hollow.scorecard());
  await expect(page.locator('#modal')).toContainText('1 day streak');
 });
 test('shop charges once and rejects unaffordable purchase',async({page})=>{
