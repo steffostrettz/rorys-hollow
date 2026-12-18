@@ -9,7 +9,7 @@ for(const id of ['cottage','pub','shop','woodland','record','stairs','printer','
   await canvas.evaluate(el=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
   const destinations={cottage:[220,244],pub:[128,244],shop:[128,244],woodland:[120,244],record:[200,244],stairs:[120,204],printer:[112,244],library:[208,244],bus:[112,244]};
   const [x,y]=destinations[id];
-  const position=await canvas.evaluate((el,[x,y])=>({x:el.clientWidth*x/320,y:el.clientHeight*(room==='pub'?270-320*800/1200+y*(320*800/1200)/270:y)/288}),[x,y]);
+  const position=await canvas.evaluate((el,[x,y])=>Interior.screenPoint(x,y),[x,y]);
   if(info.project.name==='desktop')await canvas.click({position});else await canvas.tap({position});
   await expect.poll(()=>page.evaluate(([x,y])=>Math.hypot(rx-x,ry-y),[x,y]),{timeout:8000}).toBeLessThan(10);
   expect(await page.evaluate(()=>room)).toBe(id);
@@ -32,8 +32,7 @@ test('keyboard movement cannot leave stairs floor',async({page},info)=>{
 test('secret rooms reachable by canvas interaction',async({page})=>{
  for(const [parent,secret,x,y] of [['stairs','printer',213,173],['pub','library',282,148]]){
   await page.evaluate(id=>enterRoom(id),parent);
-  const canvas=page.locator('#world');const b=await canvas.boundingBox();
-  await canvas.click({position:{x:b.width*x/320,y:b.height*(parent==='pub'?270-320*800/1200+y*(320*800/1200)/270:y)/288}});
+  const canvas=page.locator('#world');await canvas.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));const position=await canvas.evaluate((el,[x,y])=>Interior.screenPoint(x,y),[x,y]);await canvas.click({position});
   await expect.poll(()=>page.evaluate(()=>room),{timeout:10000}).toBe(secret);
   await page.locator('#roomExit').click();
   expect(await page.evaluate(()=>room)).toBe(parent);
@@ -64,7 +63,7 @@ for(const id of ['cottage','pub','shop','woodland','record','stairs','bus']){
   const position=await canvas.evaluate((el,id)=>{let v=V.find(v=>v[0]===id);return {x:el.clientWidth*((v[4]+v[6])/2-camX)*zoom/320,y:el.clientHeight*((v[5]+v[7])/2-camY)*zoom/288}},id);
   if(info.project.name==='desktop')await canvas.click({position});else await canvas.tap({position});
   await expect.poll(()=>page.evaluate(()=>room),{timeout:12000}).toBe(id);
-  const exit=await canvas.evaluate(el=>({x:el.clientWidth/2,y:el.clientHeight*280/288}));
+  const exit=await canvas.evaluate(el=>({x:el.clientWidth/2,y:el.clientHeight*(Interior.projection().sceneH+10)/Interior.projection().canvasH}));
   if(info.project.name==='desktop')await canvas.click({position:exit});else await canvas.tap({position:exit});
   await expect.poll(()=>page.evaluate(()=>room)).toBe(null);
   expect(await page.evaluate(()=>artRoute.length)).toBe(0);
