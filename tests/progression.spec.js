@@ -3,7 +3,7 @@ const fs=require('node:fs/promises');
 test.beforeEach(async({page})=>{await page.clock.install({time:new Date('2026-12-17T12:00:00Z')});await page.goto('/');await page.locator('#start').click();await expect(page.locator('#cover')).toBeHidden();});
 test('rare answer earns maximum points',async({page})=>{
  const before=await page.evaluate(()=>s.gold);
- await page.evaluate(()=>Hollow.start(0));
+ await page.evaluate(()=>{enterRoom('pub');Hollow.resident(0)});
  const answers={'Name a town or village on the Isle of Wight.':'arreton','Name a British punk band formed in the 1970s.':'the lurkers','Name a feature film directed by Quentin Tarantino.':'death proof'};
  const prompt=await page.locator('#modal h2').innerText();
  expect(answers[prompt]).toBeTruthy();
@@ -28,10 +28,10 @@ test('exported save restores progress in a fresh browser context',async({page,br
  }finally{await context.close()}
 });
 test('pending trivia deadline survives reload',async({page})=>{
- await page.evaluate(()=>Hollow.start(0));
+ await page.evaluate(()=>{enterRoom('pub');Hollow.resident(0)});
  await page.clock.fastForward(15000);
  await page.reload();await page.locator('#start').click();
- await page.evaluate(()=>Hollow.start(0));
+ await page.evaluate(()=>{enterRoom('pub');Hollow.resident(0)});
  await page.clock.fastForward(11000);
  expect(await page.evaluate(()=>s.dailyHollow['2026-12-17'].rounds[0].points)).toBe(0);
 });
