@@ -64,6 +64,8 @@ for(const id of ['cottage','pub','shop','woodland','record','stairs','bus']){
   const position=await canvas.evaluate((el,id)=>{let v=V.find(v=>v[0]===id);return {x:el.clientWidth*((v[4]+v[6])/2-camX)*zoom/320,y:el.clientHeight*((v[5]+v[7])/2-camY)*zoom/288}},id);
   if(info.project.name==='desktop')await canvas.click({position});else await canvas.tap({position});
   await expect.poll(()=>page.evaluate(()=>room),{timeout:12000}).toBe(id);
+  await expect.poll(()=>page.evaluate(()=>C.width)).toBe(960);
+  await canvas.scrollIntoViewIfNeeded();
   const exit=await canvas.evaluate(el=>({x:el.clientWidth/2,y:el.clientHeight*(1-27/el.height)}));
   if(info.project.name==='desktop')await canvas.click({position:exit});else await canvas.tap({position:exit});
   await expect.poll(()=>page.evaluate(()=>room)).toBe(null);
@@ -71,4 +73,4 @@ for(const id of ['cottage','pub','shop','woodland','record','stairs','bus']){
  });
 }
 
-test('printer requires bat and ten hits, replay cannot duplicate trophy',async({page})=>{await page.evaluate(()=>{enterRoom('stairs');enterRoom('printer');rx=160;ry=214;});await page.locator('#interact').click();expect(await page.evaluate(()=>Interior.printerStatus().hits)).toBe(0);await page.evaluate(()=>{rx=96;ry=228});await page.locator('#interact').click();expect(await page.evaluate(()=>Interior.printerStatus().bat)).toBe(true);await page.evaluate(()=>{rx=160;ry=214});for(let i=0;i<10;i++){await page.locator('#interact').click();await page.waitForTimeout(250)}await expect.poll(()=>page.evaluate(()=>s.items.filter(x=>x==='Broken printer trophy').length)).toBe(1);await page.locator('#modal button').last().click();await page.locator('#interact').click();expect(await page.evaluate(()=>Interior.printerStatus().hits)).toBe(0);});
+test('printer requires bat and ten hits, replay cannot duplicate trophy',async({page},info)=>{const hit=()=>info.project.name==='desktop'?page.locator('#interact').click():page.locator('#interact').tap();await page.evaluate(()=>{enterRoom('stairs');enterRoom('printer');rx=160;ry=214;});await hit();expect(await page.evaluate(()=>Interior.printerStatus().hits)).toBe(0);await page.evaluate(()=>{rx=96;ry=228});await hit();expect(await page.evaluate(()=>Interior.printerStatus().bat)).toBe(true);await page.evaluate(()=>{rx=160;ry=214});for(let i=0;i<10;i++){await hit();await expect.poll(()=>page.evaluate(()=>Interior.printerStatus().hits)).toBe(i+1);await page.waitForTimeout(350)}await expect.poll(()=>page.evaluate(()=>s.items.filter(x=>x==='Broken printer trophy').length)).toBe(1);await page.locator('#modal button').last().click();await hit();expect(await page.evaluate(()=>Interior.printerStatus().hits)).toBe(0);});
