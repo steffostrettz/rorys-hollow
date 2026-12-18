@@ -116,7 +116,7 @@ ctx.restore();for(let i=0;i<65;i++){let a=(i*83+artFrame*.18)%320,b=(i*59+artFra
 function artLoop(t){requestAnimationFrame(artLoop);let dt=Math.min(40,t-artLast||16);artLast=t;if(room){draw()}else{if(s.started&&!modal.open){let dx=(held.right?1:0)-(held.left?1:0),dy=(held.down?1:0)-(held.up?1:0);if(dx||dy){artRoute=[];artAction=null;let n=nearestPath(ax+dx*dt*.075,ay+dy*dt*.075);if(n.d<5){ax=n.x;ay=n.y;s.artPos=[ax,ay]}}else if(artRoute.length){let [a,b]=artRoute[0],d=Math.hypot(a-ax,b-ay),v=dt*.09;if(d<=v){ax=a;ay=b;artRoute.shift()}else{ax+=(a-ax)*v/d;ay+=(b-ay)*v/d;dir=Math.abs(a-ax)>Math.abs(b-ay)?(a>ax?'right':'left'):(b>ay?'down':'up')}s.artPos=[ax,ay];if(!artRoute.length){storeArt();if(artAction){let f=artAction;artAction=null;f()}}}}let d=Math.hypot(ax-acx,ay-acy);if(d>10){let f=Math.min(1,dt*.006);acx+=(ax-acx)*f;acy+=(ay-acy)*f}if(!room){artDraw();let p=V.slice().sort((a,b)=>Math.hypot(ax-a[2],ay-a[3])-Math.hypot(ax-b[2],ay-b[3]))[0];$('interact').textContent=Math.hypot(ax-p[2],ay-p[3])<35?'Enter '+p[1]:'Explore village'}}}
 
 // V0.11: transparent concept-art cutouts with procedural motion. No save changes.
-const spriteArt={};for(const n of ['Bianca','Fish','Shaz','Sarah','Steph','Dr-Nick','Rory']){let im=new Image();im.src='sprite-'+n+'.png';spriteArt[n]=im}
+const spriteArt={};for(const n of ['Bianca','Fish','Shaz','Sarah','Steph','Dr-Nick','Rory']){let im=new Image();im.src=n==='Fish'?'Fish.png?v=1223':'sprite-'+n+'.png';spriteArt[n]=im}
 const oldPersonSprite=person,oldCatSprite=cat;
 function readySprite(n){let i=spriteArt[n];return i&&i.complete&&i.naturalWidth?i:null}
 function actorShadow(x,y,w){ctx.fillStyle='rgba(25,22,42,.34)';ctx.beginPath();ctx.ellipse(x,y,w,2.1,0,0,Math.PI*2);ctx.fill()}
