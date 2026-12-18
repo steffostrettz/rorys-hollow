@@ -9,7 +9,7 @@ for(const id of ['cottage','pub','shop','woodland','record','stairs','printer','
   await canvas.evaluate(el=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
   const destinations={cottage:[220,244],pub:[128,244],shop:[128,244],woodland:[120,244],record:[200,244],stairs:[120,204],printer:[112,244],library:[208,244],bus:[112,244]};
   const [x,y]=destinations[id];
-  const position=await canvas.evaluate((el,[x,y])=>({x:el.clientWidth*x/320,y:el.clientHeight*y/288}),[x,y]);
+  const position=await canvas.evaluate((el,[x,y])=>({x:el.clientWidth*x/320,y:el.clientHeight*(room==='pub'?270-320*800/1200+y*(320*800/1200)/270:y)/288}),[x,y]);
   if(info.project.name==='desktop')await canvas.click({position});else await canvas.tap({position});
   await expect.poll(()=>page.evaluate(([x,y])=>Math.hypot(rx-x,ry-y),[x,y]),{timeout:8000}).toBeLessThan(10);
   expect(await page.evaluate(()=>room)).toBe(id);
@@ -33,7 +33,7 @@ test('secret rooms reachable by canvas interaction',async({page})=>{
  for(const [parent,secret,x,y] of [['stairs','printer',213,173],['pub','library',282,148]]){
   await page.evaluate(id=>enterRoom(id),parent);
   const canvas=page.locator('#world');const b=await canvas.boundingBox();
-  await canvas.click({position:{x:b.width*x/320,y:b.height*y/288}});
+  await canvas.click({position:{x:b.width*x/320,y:b.height*(parent==='pub'?270-320*800/1200+y*(320*800/1200)/270:y)/288}});
   await expect.poll(()=>page.evaluate(()=>room),{timeout:10000}).toBe(secret);
   await page.locator('#roomExit').click();
   expect(await page.evaluate(()=>room)).toBe(parent);
@@ -70,3 +70,5 @@ for(const id of ['cottage','pub','shop','woodland','record','stairs','bus']){
   expect(await page.evaluate(()=>artRoute.length)).toBe(0);
  });
 }
+
+test('pub perspective screenshot comparison',async({page},info)=>{await page.evaluate(()=>enterRoom('pub'));await page.evaluate(async()=>{await Promise.all(Object.values(spriteArt).map(im=>im.decode().catch(()=>{})));await new Promise(r=>setTimeout(r,300))});const canvas=page.locator('#world');await canvas.screenshot({path:info.outputPath('pub-after.png')});await page.evaluate(async()=>{const im=new Image();im.src='room-pub.webp';await im.decode();window.__beforePub=true;const original=draw;draw=function(){original();ctx.setTransform(1,0,0,1,0,0);ctx.drawImage(im,0,0,320,270);humanSprite('Bianca',rx,ry,60,false,dir);humanSprite('Shaz',120,91,58,false,'right');cat(rx-16,ry-2)}});await page.waitForTimeout(150);await canvas.screenshot({path:info.outputPath('pub-before.png')});});
