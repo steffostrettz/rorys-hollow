@@ -2,7 +2,7 @@ const {test,expect}=require('@playwright/test');
 test.beforeEach(async({page})=>{await page.goto('/');await page.locator('#start').click();});
 for(const id of ['cottage','pub','shop','woodland','record','stairs','printer','library','bus']){
  test(id+' loads artwork and permits movement',async({page},info)=>{
-  await page.evaluate(id=>enterRoom(id),id);
+  await page.evaluate(id=>{if(id==='printer')enterRoom('stairs');if(id==='library')enterRoom('pub');enterRoom(id)},id);
   await expect.poll(()=>page.evaluate(async id=>{const im=new Image();im.src='room-'+id+'.webp';try{await im.decode();return im.naturalWidth>0}catch{return false}},id)).toBe(true);
   const canvas=page.locator('#world');
   await canvas.scrollIntoViewIfNeeded();
@@ -16,7 +16,7 @@ for(const id of ['cottage','pub','shop','woodland','record','stairs','printer','
  });
 }
 test('printer trophy is unique and persists',async({page})=>{
- await page.evaluate(()=>{enterRoom('printer');Simple.smash();Simple.smash()});
+ await page.evaluate(()=>{enterRoom('stairs');enterRoom('printer');Simple.smash();Simple.smash()});
  expect(await page.evaluate(()=>s.items.filter(x=>x==='Broken printer trophy').length)).toBe(1);
  await page.reload();
  expect(await page.evaluate(()=>s.items.filter(x=>x==='Broken printer trophy').length)).toBe(1);
@@ -48,3 +48,25 @@ test('animation recovers after a single rendering exception',async({page})=>{
  await canvas.click({position});
  await expect.poll(()=>page.evaluate(()=>Math.hypot(rx-200,ry-244)),{timeout:8000}).toBeLessThan(10);
 });
+
+test('secret entrances reject access from village and unrelated rooms',async({page})=>{
+ await page.evaluate(()=>{leaveRoom();enterRoom('printer');enterRoom('library')});
+ expect(await page.evaluate(()=>room)).toBe(null);
+ await page.evaluate(()=>{enterRoom('shop');enterRoom('printer');enterRoom('library')});
+ expect(await page.evaluate(()=>room)).toBe('shop');
+});
+for(const id of ['cottage','pub','shop','woodland','record','stairs','bus']){
+ test('village map entrance and exit: '+id,async({page},info)=>{
+  await page.locator('#roomExit').click();
+  await page.locator('#mapToggle').click();
+  await expect.poll(()=>page.evaluate(()=>zoom)).toBeCloseTo(320/704,3);
+  const canvas=page.locator('#world');await canvas.scrollIntoViewIfNeeded();
+  const position=await canvas.evaluate((el,id)=>{let v=V.find(v=>v[0]===id);return {x:el.clientWidth*((v[4]+v[6])/2-camX)*zoom/320,y:el.clientHeight*((v[5]+v[7])/2-camY)*zoom/288}},id);
+  if(info.project.name==='desktop')await canvas.click({position});else await canvas.tap({position});
+  await expect.poll(()=>page.evaluate(()=>room),{timeout:12000}).toBe(id);
+  const exit=await canvas.evaluate(el=>({x:el.clientWidth/2,y:el.clientHeight*280/288}));
+  if(info.project.name==='desktop')await canvas.click({position:exit});else await canvas.tap({position:exit});
+  await expect.poll(()=>page.evaluate(()=>room)).toBe(null);
+  expect(await page.evaluate(()=>artRoute.length)).toBe(0);
+ });
+}
