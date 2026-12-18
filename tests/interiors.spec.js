@@ -64,6 +64,8 @@ for(const id of ['cottage','pub','shop','woodland','record','stairs','bus']){
   const position=await canvas.evaluate((el,id)=>{let v=V.find(v=>v[0]===id);return {x:el.clientWidth*((v[4]+v[6])/2-camX)*zoom/320,y:el.clientHeight*((v[5]+v[7])/2-camY)*zoom/288}},id);
   if(info.project.name==='desktop')await canvas.click({position});else await canvas.tap({position});
   await expect.poll(()=>page.evaluate(()=>room),{timeout:12000}).toBe(id);
+  await expect.poll(()=>page.evaluate(()=>C.width)).toBe(960);
+  await canvas.scrollIntoViewIfNeeded();
   const exit=await canvas.evaluate(el=>({x:el.clientWidth/2,y:el.clientHeight*(Interior.sceneHeight()+9)/(Interior.sceneHeight()+18)}));
   if(info.project.name==='desktop')await canvas.click({position:exit});else await canvas.tap({position:exit});
   await expect.poll(()=>page.evaluate(()=>room)).toBe(null);
