@@ -19,7 +19,7 @@ const profiles=[
 ['Fish','Technology wizard','Tech wizardry',100,'Nu-metal knowledge',98,'Loyalty',100],
 ['Steph','Shopkeeper','Tram 5 knowledge',0,'Sarcasm',96,'Protectiveness',99],
 ['Sarah','Bus driver','Board game strategy',99,'Green Day knowledge',100,'Kindness',100],
-['Dr Nick','Linguistics expert','Linguistics',100,'Wordplay',98,'Book knowledge',96],
+['Dr Nick','Linguistics expert','Captain Tom Love & Respect #neverforget',100,'Wordplay',98,'Eating the fat',100],
 ['Rory','Very good cat','Cuteness',100,'Box expertise',100,'Mischief',99]];
 function talk(i){const p=profiles[i];if(!p)return;const person=people[[1,0,3,2][i]],name=p[0],sprite=name==='Fish'?'Fish.png?v=1223':'sprite-'+name.replace(' ','-')+'.png';discover('Met '+name);show(`<small>RESIDENT CARD</small><div style="display:flex;gap:16px;align-items:center"><img src="${sprite}" alt="${name}" style="width:92px;height:120px;object-fit:contain;image-rendering:pixelated"><div><h2>${name}</h2><p>${p[1]}</p></div></div>${[2,4,6].map(j=>`<div style="margin:8px 0"><div style="display:flex;justify-content:space-between"><span>${p[j]}</span><span>${p[j+1]}/100</span></div><div style="height:6px;background:#51485e;border-radius:4px"><div style="height:100%;width:${p[j+1]}%;background:#b5d9bc;border-radius:4px"></div></div></div>`).join('')}<p>${person?'“'+esc(person.line)+'”':i===4?'A quiet place to read and discuss language.':'Mrrp!'}</p><button onclick="Hollow.resident(${i})">${Hollow.done(i)?'Daily challenge complete':'Daily challenge'}</button>${i===2?'<button onclick="shop()">Browse shop</button>':i===5?'<button onclick="pet()">Pet Rory</button>':''}`)}
 const oldMeet=meet;meet=function(i){talk([1,0,3,2][i])};
