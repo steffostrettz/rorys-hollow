@@ -1,0 +1,41 @@
+const {test}=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
+const source=fs.readFileSync(path.join(__dirname,'../birthday.js'),'utf8');
+function harness({now='2026-12-22T12:00:00Z',preview=false,query='',roryMode=false}={}){
+ const calls=[],button={onclick:()=>calls.push('old-interact')};
+ const ctx=new Proxy({}, {get:(o,k)=>o[k]??((...args)=>{if(k==='drawImage')calls.push('Rory');if(k==='fillText')calls.push(args[0]);})});
+ class Image{constructor(){this.complete=true;this.naturalWidth=32;this.naturalHeight=56;}}
+ const D=class extends Date{static now(){return Date.parse(now)}};
+ const box={Date:D,Image,document:{currentScript:{dataset:{birthdayPreview:String(preview)}}},location:{search:query},URLSearchParams,ctx,artFrame:10,
+  actorShadow:()=>{},humanSprite:n=>{calls.push(n);return true},residentSprite:n=>{calls.push(n);return true},person:()=>calls.push('Bianca'),
+  readySprite:()=>null,s:{roryMode,started:true},ax:358,ay:275,room:null,modal:{open:false},C:{onclick:()=>{}},$:()=>button,window:{},show:html=>calls.push(html)};
+ vm.createContext(box);vm.runInContext(source,box);
+ return {event:box.window.Birthday,box,calls,button,setTime:t=>{now=t}};
+}
+test('birthday lasts exactly 24 hours in UK winter time, only in 2026',()=>{
+ const h=harness();
+ for(const [time,expected] of [['2026-12-28T23:59:59.999Z',false],['2026-12-29T00:00:00.000Z',true],['2026-12-29T23:59:59.999Z',true],['2026-12-30T00:00:00.000Z',false],['2027-12-29T12:00:00.000Z',false]]){
+  h.setTime(time);assert.equal(h.event.active(),expected);
+ }
+});
+test('force-party link only affects the review preview',()=>{
+ assert.equal(harness({query:'?birthday=1'}).event.active(),false);
+ assert.equal(harness({preview:true,query:'?birthday=1'}).event.active(),true);
+ assert.equal(harness({preview:true}).event.active(),false);
+});
+test('all six guests, Bianca, and exactly one Rory render in both player modes',()=>{
+ for(const roryMode of [false,true]){
+  const h=harness({preview:true,query:'?birthday=1',roryMode});
+  h.event.drawScene();
+  for(const name of ['Fish','Shaz','Sarah','Steph','Dr-Nick','Science Melon','Bianca','Rory'])assert.equal(h.calls.filter(x=>x===name).length,1,name);
+  assert.ok(h.calls.includes('HAPPY BIRTHDAY BIANCA!'));
+ }
+});
+test('party interaction is active in the town square only',()=>{
+ const h=harness();
+ h.button.onclick();assert.deepEqual(h.calls,['old-interact']);
+ h.setTime('2026-12-29T12:00:00Z');
+ h.button.onclick();assert.match(h.calls[1],/Happy birthday, Bianca!/);
+ h.box.room='cottage';h.button.onclick();assert.equal(h.calls[2],'old-interact');
+});
