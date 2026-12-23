@@ -3,15 +3,15 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const source=fs.readFileSync(path.join(__dirname,'../birthday.js'),'utf8');
 function harness({now='2026-12-22T12:00:00Z',preview=false,query='',roryMode=false}={}){
- const calls=[],draws=[],button={onclick:()=>calls.push('old-interact')};
+ const calls=[],draws=[],actors=[],button={onclick:()=>calls.push('old-interact')};
  const ctx=new Proxy({}, {get:(o,k)=>o[k]??((...args)=>{if(k==='fillRect')draws.push({colour:o.fillStyle,args});if(k==='translate'||k==='rotate')draws.push({transform:k,args});if(k==='drawImage')calls.push('Rory');if(k==='fillText')calls.push(args[0]);})});
  class Image{constructor(){this.complete=true;this.naturalWidth=32;this.naturalHeight=56;}}
  const D=class extends Date{static now(){return Date.parse(now)}};
  const box={Date:D,Image,document:{currentScript:{dataset:{birthdayPreview:String(preview)}}},location:{search:query},URLSearchParams,ctx,artFrame:10,
-  actorShadow:()=>{},humanSprite:n=>{calls.push(n);return true},residentSprite:n=>{calls.push(n);return true},person:()=>calls.push('Bianca'),
+  actorShadow:()=>{},humanSprite:(n,x,y,h,moving)=>{calls.push(n);actors.push({n,x,y,h,moving});return true},residentSprite:n=>{calls.push(n);return true},person:()=>calls.push('Bianca'),
   readySprite:()=>null,s:{roryMode,started:true},ax:358,ay:275,room:null,modal:{open:false},C:{onclick:()=>calls.push('old-click'),getBoundingClientRect:()=>({left:0,top:0,width:320,height:288})},camX:0,camY:0,zoom:1,overview:false,closeModal:()=>{box.modal.open=false;calls.push('closed');},routeArt:(x,y,fn)=>{box.ax=x;box.ay=y;fn();},$:()=>button,window:{},show:html=>calls.push(html)};
  vm.createContext(box);vm.runInContext(source,box);
- return {event:box.window.Birthday,box,calls,draws,button,setTime:t=>{now=t}};
+ return {event:box.window.Birthday,box,calls,draws,actors,button,setTime:t=>{now=t}};
 }
 test('birthday lasts exactly 24 hours in UK winter time, only in 2026',()=>{
  const h=harness();
@@ -102,4 +102,25 @@ test('cake opens a Lynks performance with original YouTube player, user-supplied
 test('cake tapped on map overview routes before starting performance',()=>{
  const h=harness({now:'2026-12-29T12:00:00Z'});h.box.overview=true;h.box.ax=160;h.box.ay=179;
  h.box.C.onclick({clientX:358,clientY:291});assert.equal(h.box.ax,358);assert.equal(h.box.ay,275);assert.ok(h.calls.at(-1).includes('Lynks · Silly Boy'));
+});
+
+test('every existing party sprite dances during the Lynks cutscene, with visual-only movement and cleanup',()=>{
+ for(const roryMode of [false,true]){
+  const h=harness({now:'2026-12-29T12:00:00Z',roryMode});
+  h.box.C.onclick({clientX:358,clientY:291});
+  const start=[h.box.ax,h.box.ay];
+  h.calls.length=0;h.actors.length=0;h.draws.length=0;h.event.drawScene();
+  for(const n of ['Fish','Shaz','Sarah','Steph','Dr-Nick','Bianca'])assert.ok(h.actors.some(a=>a.n===n&&a.moving),n);
+  for(const n of ['Fish','Shaz','Sarah','Steph','Dr-Nick','Bianca','Science Melon','Rory'])assert.equal(h.calls.filter(v=>v===n).length,1,n);
+  const pivots=[[322,266],[306,291],[322,309],[394,309],[410,291],[394,266],[339,278],roryMode?[358,275]:[384,281]];
+  for(const [x,y] of pivots)assert.ok(h.draws.some(d=>d.transform==='translate'&&d.args[0]===-x&&d.args[1]===-y),'Dance transform at '+x+','+y);
+  const first=h.draws.filter(d=>d.transform==='rotate').map(d=>d.args);
+  h.box.artFrame+=21;h.draws.length=0;h.event.drawScene();
+  assert.notDeepEqual(h.draws.filter(d=>d.transform==='rotate').map(d=>d.args),first);
+  assert.deepEqual([h.box.ax,h.box.ay],start);
+  h.event.endShow();h.draws.length=0;h.actors.length=0;h.event.drawScene();
+  assert.ok(!h.draws.some(d=>d.transform==='rotate'),'No dance rotations after performance');
+  assert.ok(h.actors.every(a=>!a.moving),'Ordinary guest pose restored');
+  assert.deepEqual([h.box.ax,h.box.ay],start);
+ }
 });

@@ -234,27 +234,52 @@ You silly boy, you silly, little boy</p>
 }
 modal.addEventListener?.('close',clearLynksShow);
 modal.addEventListener?.('cancel',clearLynksShow);
+// Choreography is visual only: guest anchors, navigation and saved positions never change.
+function danceActor(x,y,phase,kind,draw){
+ if(!lynksShow){draw(false);return;}
+ const age=Math.max(0,artFrame-lynksShow.start),beat=age*.20+phase;
+ const cat=kind==='cat',melon=kind==='melon';
+ const sway=Math.sin(beat*.5)*(cat?2:melon?3:4);
+ const hop=Math.pow(Math.max(0,Math.sin(beat)),2)*(cat?4:melon?7:5);
+ const tilt=Math.sin(beat)*(cat?.09:melon?.18:.12);
+ ctx.save();
+ ctx.translate(Math.round(x+sway),Math.round(y-hop));ctx.rotate(tilt);ctx.translate(-x,-y);
+ draw(true);
+ ctx.restore();
+}
 function guest(g){
- const ready=g.name==='Science Melon'?residentSprite(g.name,g.x,g.y):humanSprite(g.name==='Dr Nick'?'Dr-Nick':g.name,g.x,g.y,g.h,false);
- if(ready)hat(g.x,g.y-g.h,g.color);
+ const index=guests.indexOf(g),melon=g.name==='Science Melon',n=g.name==='Dr Nick'?'Dr-Nick':g.name;
+ danceActor(g.x,g.y,index*.83,melon?'melon':'human',dancing=>{
+  const ready=melon?residentSprite(g.name,g.x,g.y):humanSprite(n,g.x,g.y,g.h,dancing);
+  if(ready)hat(g.x,g.y-g.h,g.color);
+ });
 }
 function rory(x,y,player=false){
  const im=partyRory.complete&&partyRory.naturalWidth?partyRory:readySprite('Rory');
  if(!im||!im.complete||!im.naturalWidth)return;
- let h=24,w=h*im.naturalWidth/im.naturalHeight;
- actorShadow(x,y,8);ctx.imageSmoothingEnabled=false;
- ctx.drawImage(im,Math.round(x-w/2),Math.round(y-h),w,h);hat(x,y-h,'#e4bd78',.68);
+ danceActor(x,y,2.8,'cat',()=>{
+  let h=24,w=h*im.naturalWidth/im.naturalHeight;
+  actorShadow(x,y,8);ctx.imageSmoothingEnabled=false;
+  ctx.drawImage(im,Math.round(x-w/2),Math.round(y-h),w,h);hat(x,y-h,'#e4bd78',.68);
+ });
 }
 function bianca(x,y){
- ctx.save();ctx.translate(x,y);ctx.scale(1.125,1.125);person(0,-15);ctx.restore();
- if(Math.hypot(x-center[0],y-center[1])<78)hat(x,y-42,'#f0c477',1.05);
+ // Give Bianca room beside the cake so the surprise performer doesn't hide her.
+ // This staged position does not affect her actual map coordinates.
+ if(lynksShow){x=339;y=278;}
+ danceActor(x,y,1.4,'human',dancing=>{
+  ctx.save();ctx.translate(x,y);ctx.scale(1.125,1.125);
+  if(!dancing||!humanSprite('Bianca',0,0,37,true))person(0,-15);
+  ctx.restore();
+  if(Math.hypot(x-center[0],y-center[1])<78)hat(x,y-42,'#f0c477',1.05);
+ });
 }
 function drawScene(){
  ctx.save();decorations();
  const scene=[...guests.map(g=>({y:g.y,draw:()=>guest(g)})),{y:306,draw:cake}];
  // Rory never duplicates: he stays at the party unless Rory is the player.
- if(s.roryMode){scene.push({y:275,draw:()=>bianca(358,275)},{y:ay,draw:()=>rory(ax,ay,true)});}
- else {scene.push({y:273,draw:()=>rory(384,281)},{y:ay,draw:()=>bianca(ax,ay)});}
+ if(s.roryMode){scene.push({y:lynksShow?278:275,draw:()=>bianca(358,275)},{y:ay,draw:()=>rory(ax,ay,true)});}
+ else {scene.push({y:273,draw:()=>rory(384,281)},{y:lynksShow?278:ay,draw:()=>bianca(ax,ay)});}
  scene.sort((a,b)=>a.y-b.y).forEach(o=>o.draw());if(lynksShow)drawLynks();ctx.restore();
 }
 const near=()=>active()&&!room&&Math.hypot(ax-center[0],ay-center[1])<47;
