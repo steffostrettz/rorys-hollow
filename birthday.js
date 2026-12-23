@@ -86,6 +86,91 @@ function cake(){
  }
  cakeSparkles();ctx.restore();
 }
+// Original pixel-art birthday cameo, using the supplied Lynks costume references.
+let lynksShow=null;
+function lynksSprite(x,y,dance){
+ const dark='#171922',shade='#323246',green='#74df48',lime='#b9ff56',deep='#297d43',silver='#d9d4cf',rose='#e25b71';
+ const pose=Math.floor(dance/11)%4,sway=[-1,1,1,-1][pose],step=[-2,0,2,0][pose];
+ ctx.save();ctx.translate(Math.round(x),Math.round(y));
+ // Wide black trousers, silver chain accents and neon platform shoes.
+ ctx.save();ctx.translate(-4,-14);ctx.rotate(-.10+step*.06);
+ rect(-4,0,7,13,dark);rect(-3,1,2,11,shade);rect(-5,12,9,3,green);rect(-5,14,10,2,'#9ce8ee');rect(-4,11,7,2,lime);ctx.restore();
+ ctx.save();ctx.translate(4,-14);ctx.rotate(.10-step*.06);
+ rect(-3,0,7,13,dark);rect(1,1,2,11,shade);rect(-3,12,9,3,green);rect(-4,14,10,2,'#9ce8ee');rect(-2,11,7,2,lime);ctx.restore();
+ rect(-7,-16,14,5,dark);rect(-7,-15,14,1,silver);
+ for(let j=0;j<5;j++){rect(-6+j*3,-15+(j%2),2,2,'#e5c487');rect(-5+j*3,-14+(j%2),1,1,'#7e6658');}
+ // Cropped, sharply shouldered lime jacket and patterned waist.
+ rect(-5,-21,10,6,'#d4a987');for(let j=0;j<4;j++){rect(-4+j*2,-19+(j%2),1,1,'#905879');}
+ rect(-9,-32,18,12,dark);rect(-8,-31,16,10,green);
+ rect(-6,-30,4,8,lime);rect(2,-29,5,8,deep);rect(-8,-22,16,2,deep);rect(-1,-31,2,10,'#d0efab');
+ // Angular shoulder points and dancing sleeve/glove silhouettes.
+ for(const side of [-1,1]){
+  ctx.save();ctx.translate(side*8,-30);ctx.rotate(side*(.25+([0,.9,.45,1.15][pose])));
+  rect(-2,-2,5,12,dark);rect(-1,-2,4,10,green);rect(-1,0,1,7,lime);rect(-2,7,5,2,deep);rect(-2,9,5,4,dark);
+  if(side===1){rect(0,9,2,6,silver);rect(-1,13,4,2,dark);}
+  ctx.restore();
+ }
+ rect(-11,-34,4,7,deep);rect(-10,-34,2,6,lime);rect(7,-34,4,7,green);rect(9,-34,1,5,lime);
+ // Spiked black hood, metallic mesh details and red lips inspired by the references.
+ rect(-6,-46,12,13,dark);rect(-7,-43,14,8,dark);rect(-5,-47,10,2,shade);
+ for(const [sx,sy,ex,ey] of [[-5,-44,-11,-49],[-3,-46,-6,-53],[0,-47,0,-55],[3,-46,7,-53],[5,-44,11,-49],[-6,-41,-12,-43],[6,-41,12,-43]]){
+  line(sx,sy,ex,ey,dark,2);line(sx,sy,ex,ey,'#71404a',.6);
+ }
+ rect(-5,-42,4,2,rose);rect(1,-42,4,2,rose);rect(-4,-42,2,1,'#ffe9c6');rect(2,-42,2,1,'#ffe9c6');
+ rect(-4,-39,8,5,'#424047');for(let j=0;j<8;j++)rect(-4+j,-38+(j%2),1,1,silver);
+ rect(-2,-36,4,2,rose);rect(-1,-35,2,1,dark);rect(-3,-33,6,2,silver);
+ ctx.restore();
+}
+function drawLynks(){
+ const age=Math.max(0,artFrame-lynksShow.start),rise=Math.min(1,age/52),eased=1-Math.pow(1-rise,3);
+ const dance=Math.max(0,age-52),x=358+(rise===1?Math.sin(dance*.09)*7:0);
+ const y=329-59*eased-(rise===1?Math.abs(Math.sin(dance*.19))*3:0);
+ ctx.save();
+ // The singer is initially hidden inside the rainbow cake, then rises above its top.
+ ctx.beginPath();ctx.rect(331,209,54,63);ctx.clip();lynksSprite(x,y,dance);ctx.restore();
+ // A rainbow confetti burst, then gentle looping stage lights; no full-screen flashing.
+ for(let j=0;j<22;j++){
+  const a=j*2.399,life=(age+j*7)%100,spread=6+life*.27;
+  if(life>75)continue;
+  const px=358+Math.cos(a)*spread,py=270-Math.sin(Math.PI*life/100)*42+(j%3)*3;
+  rect(px,py,j%3===0?2:1,2,cakeRainbow[j%6]);
+ }
+}
+function clearLynksShow(){
+ lynksShow=null;
+ document.getElementById?.('lynksVideo')?.remove();
+}
+function endLynksShow(){
+ clearLynksShow();
+ closeModal();
+}
+function copyLynksStage(){
+ if(!lynksShow)return;
+ if(!active()||room){endLynksShow();return;}
+ if(!modal.open){clearLynksShow();return;}
+ const stage=document.getElementById?.('lynksStage');
+ if(!stage){clearLynksShow();return;}
+ const view=stage.getContext('2d'),sx=C.width/320,sy=C.height/288;
+ view.imageSmoothingEnabled=false;
+ // Copy the visible village party from the actual game framebuffer. This keeps
+ // the live guests, cake and weather, with a close-up framing for small phones.
+ view.drawImage(C,(278-camX)*zoom*sx,(193-camY)*zoom*sy,160*zoom*sx,120*zoom*sy,0,0,320,240);
+ requestAnimationFrame(copyLynksStage);
+}
+function startLynksShow(){
+ if(!active()||room||lynksShow)return;
+ lynksShow={start:artFrame};
+ show(`<small>BIRTHDAY SURPRISE!</small><h2>Lynks · Silly Boy</h2>
+ <canvas id="lynksStage" width="320" height="240" aria-label="Lynks popping out of Bianca's rainbow birthday cake and dancing" style="width:100%;height:auto;aspect-ratio:4/3;display:block;image-rendering:pixelated;border:1px solid #a48c79;border-radius:10px;background:#251f35"></canvas>
+ <div style="display:flex;justify-content:space-between;gap:8px;align-items:center;margin:8px 0"><small>Birthday performance</small><button onclick="Birthday.endShow()">Back to the party</button></div>
+ <iframe id="lynksVideo" title="Lynks — Silly Boy (YouTube)" src="https://www.youtube-nocookie.com/embed/qOCIDSYen1E?autoplay=1&amp;playsinline=1&amp;rel=0" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen style="display:block;width:100%;height:auto;min-height:200px;aspect-ratio:16/9;border:0;border-radius:8px;background:#171724"></iframe>
+ <p style="font-size:13px;margin:8px 0">If the music doesn't start, tap Play on the video. <a href="https://www.youtube.com/watch?v=qOCIDSYen1E" target="_blank" rel="noopener noreferrer" style="color:#bef7a1">Watch on YouTube</a>.</p>
+ <div aria-label="Lyrics provided for the performance" style="background:#282338;border:1px solid #74647e;border-radius:8px;padding:10px 12px;line-height:1.55">
+ <small>LYRICS</small><p style="margin:5px 0 0">She's got a sense of humour, yours is just shit<br>That's why she didn't laugh when you told her to<br>Get in the kitchen<br>Now quit your bitchin'<br>Poor little straight boy<br>Nobody cares that you've watched pulp fiction</p></div>`);
+ if(typeof requestAnimationFrame==='function')requestAnimationFrame(copyLynksStage);
+}
+modal.addEventListener?.('close',clearLynksShow);
+modal.addEventListener?.('cancel',clearLynksShow);
 function guest(g){
  const ready=g.name==='Science Melon'?residentSprite(g.name,g.x,g.y):humanSprite(g.name==='Dr Nick'?'Dr-Nick':g.name,g.x,g.y,g.h,false);
  if(ready)hat(g.x,g.y-g.h,g.color);
@@ -107,7 +192,7 @@ function drawScene(){
  // Rory never duplicates: he stays at the party unless Rory is the player.
  if(s.roryMode){scene.push({y:275,draw:()=>bianca(358,275)},{y:ay,draw:()=>rory(ax,ay,true)});}
  else {scene.push({y:273,draw:()=>rory(384,281)},{y:ay,draw:()=>bianca(ax,ay)});}
- scene.sort((a,b)=>a.y-b.y).forEach(o=>o.draw());ctx.restore();
+ scene.sort((a,b)=>a.y-b.y).forEach(o=>o.draw());if(lynksShow)drawLynks();ctx.restore();
 }
 const near=()=>active()&&!room&&Math.hypot(ax-center[0],ay-center[1])<47;
 const greetings=['Fish','Shaz','Sarah','Steph','Dr Nick','Science Melon','Rory'].map(name=>[name,'Happy birthday!']);
@@ -125,12 +210,13 @@ const oldClick=C.onclick,oldInteract=$('interact').onclick;
 C.onclick=e=>{
  if(active()&&!room&&s.started&&!modal.open){
   const b=C.getBoundingClientRect(),wx=camX+(e.clientX-b.left)*320/b.width/zoom,wy=camY+(e.clientY-b.top)*288/b.height/zoom;
-  if((wx>=335&&wx<=381&&wy>=262&&wy<=306)||(wx>=296&&wx<=420&&wy>=202&&wy<=218)){routeArt(...center,()=>greet());return;}
+  if(wx>=335&&wx<=381&&wy>=262&&wy<=306){if(near()&&!overview)startLynksShow();else routeArt(...center,startLynksShow);return;}
+  if(wx>=296&&wx<=420&&wy>=202&&wy<=218){routeArt(...center,()=>greet());return;}
   const guest=guestAt(wx,wy);
   if(guest){if(near())greet(guest.name);else routeArt(...center,()=>greet(guest.name));return;}
  }
  return oldClick(e);
 };
 $('interact').onclick=()=>near()&&s.started?greet():oldInteract();
-window.Birthday={active,activeAt,drawScene,near,guests:guests.map(g=>g.name),forced};
+window.Birthday={active,activeAt,drawScene,near,guests:guests.map(g=>g.name),forced,endShow:endLynksShow};
 })();
