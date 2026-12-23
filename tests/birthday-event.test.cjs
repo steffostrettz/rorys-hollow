@@ -40,21 +40,21 @@ test('party interaction is active in the town square only',()=>{
  h.box.room='cottage';h.button.onclick();assert.equal(h.calls[2],'old-interact');
 });
 
-test('every party guest explicitly wishes Bianca a happy birthday together and individually',()=>{
+test('each party guest says exactly Happy birthday! together and individually',()=>{
  const h=harness({now:'2026-12-29T12:00:00Z'});
  h.button.onclick();
  const html=h.calls.at(-1);
  const guests=['Fish','Shaz','Sarah','Steph','Dr Nick','Science Melon','Rory'];
- for(const name of guests)assert.ok(html.includes('<b>'+name+':</b> Happy birthday'),name);
+ for(const name of guests)assert.ok(html.includes('<b>'+name+':</b> Happy birthday!</p>'),name);
  const spots=[[322,248],[306,276],[322,293],[394,294],[410,274],[394,251],[384,269]];
  for(let i=0;i<guests.length;i++){
   h.box.C.onclick({clientX:spots[i][0],clientY:spots[i][1]});
   const individual=h.calls.at(-1);
-  assert.ok(individual.includes('<b>'+guests[i]+':</b> Happy birthday'),guests[i]);
+  assert.ok(individual.includes('<b>'+guests[i]+':</b> Happy birthday!</p>'),guests[i]);
   for(const other of guests.filter(n=>n!==guests[i]))assert.ok(!individual.includes('<b>'+other+':</b>'),other);
  }
  h.box.C.onclick({clientX:358,clientY:291});
- for(const name of guests)assert.ok(h.calls.at(-1).includes('<b>'+name+':</b> Happy birthday'),name);
+ for(const name of guests)assert.ok(h.calls.at(-1).includes('<b>'+name+':</b> Happy birthday!</p>'),name);
  h.setTime('2026-12-30T00:00:00Z');h.box.C.onclick({clientX:322,clientY:248});
  assert.equal(h.calls.at(-1),'old-click');
 });

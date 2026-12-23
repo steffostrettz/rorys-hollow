@@ -77,19 +77,11 @@ function drawScene(){
  scene.sort((a,b)=>a.y-b.y).forEach(o=>o.draw());ctx.restore();
 }
 const near=()=>active()&&!room&&Math.hypot(ax-center[0],ay-center[1])<47;
-const greetings=[
- ['Fish','Happy birthday, Moony Manchego!'],
- ['Shaz','Happy birthday! Monster Munch for everyone.'],
- ['Sarah','Happy birthday! No need to get off the bus today.'],
- ['Steph','Happy birthday! Don’t fucking clap.'],
- ['Dr Nick','Happy birthday! Many happy returns!'],
- ['Science Melon','Happy birthday! Five stars. Obviously.'],
- ['Rory','Happy birthday! Mrrp!']
-];
+const greetings=['Fish','Shaz','Sarah','Steph','Dr Nick','Science Melon','Rory'].map(name=>[name,'Happy birthday!']);
 function greet(name){
  if(!active()||room)return;
  const messages=greetings.filter(([guestName])=>!name||guestName===name).map(([guestName,message])=>'<p><b>'+guestName+':</b> '+message+'</p>').join('');
- show('<small>29 DECEMBER · TOWN SQUARE</small><h2>Happy birthday, Bianca!</h2>'+(name?'':'<p>Everyone has come together to celebrate you. Even Rory has agreed to wear a tiny party hat.</p>')+messages+'<button onclick="closeModal()">Back to the party</button>');
+ show('<small>29 DECEMBER · TOWN SQUARE</small><h2>Happy birthday, Bianca!</h2>' +messages+'<button onclick="closeModal()">Back to the party</button>');
 }
 function guestAt(wx,wy){
  const targets=s.roryMode?guests:[...guests,{name:'Rory',x:384,y:281,h:24}];
