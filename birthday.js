@@ -77,15 +77,32 @@ function drawScene(){
  scene.sort((a,b)=>a.y-b.y).forEach(o=>o.draw());ctx.restore();
 }
 const near=()=>active()&&!room&&Math.hypot(ax-center[0],ay-center[1])<47;
-function greet(){
+const greetings=[
+ ['Fish','Happy birthday, Moony Manchego!'],
+ ['Shaz','Happy birthday! Monster Munch for everyone.'],
+ ['Sarah','Happy birthday! No need to get off the bus today.'],
+ ['Steph','Happy birthday! Don’t fucking clap.'],
+ ['Dr Nick','Happy birthday! Many happy returns!'],
+ ['Science Melon','Happy birthday! Five stars. Obviously.'],
+ ['Rory','Happy birthday! Mrrp!']
+];
+function greet(name){
  if(!active()||room)return;
- show('<small>29 DECEMBER · TOWN SQUARE</small><h2>Happy birthday, Bianca!</h2><p>Everyone has come together to celebrate you. Even Rory has agreed to wear a tiny party hat.</p><p><b>Fish:</b> Happy birthday, Moony Manchego!</p><p><b>Shaz:</b> Monster Munch for everyone.</p><p><b>Sarah:</b> No need to get off the bus today.</p><p><b>Steph:</b> Don’t fucking clap.</p><p><b>Dr Nick:</b> Many happy returns!</p><p><b>Science Melon:</b> Five stars. Obviously.</p><p><b>Rory:</b> Mrrp!</p><button onclick="closeModal()">Back to the party</button>');
+ const messages=greetings.filter(([guestName])=>!name||guestName===name).map(([guestName,message])=>'<p><b>'+guestName+':</b> '+message+'</p>').join('');
+ show('<small>29 DECEMBER · TOWN SQUARE</small><h2>Happy birthday, Bianca!</h2>'+(name?'':'<p>Everyone has come together to celebrate you. Even Rory has agreed to wear a tiny party hat.</p>')+messages+'<button onclick="closeModal()">Back to the party</button>');
+}
+function guestAt(wx,wy){
+ const targets=s.roryMode?guests:[...guests,{name:'Rory',x:384,y:281,h:24}];
+ return targets.filter(g=>Math.abs(wx-g.x)<=14&&wy>=g.y-g.h-8&&wy<=g.y+2)
+  .sort((a,b)=>Math.hypot(wx-a.x,wy-(a.y-a.h/2))-Math.hypot(wx-b.x,wy-(b.y-b.h/2)))[0];
 }
 const oldClick=C.onclick,oldInteract=$('interact').onclick;
 C.onclick=e=>{
  if(active()&&!room&&s.started&&!modal.open){
   const b=C.getBoundingClientRect(),wx=camX+(e.clientX-b.left)*320/b.width/zoom,wy=camY+(e.clientY-b.top)*288/b.height/zoom;
-  if((wx>=335&&wx<=381&&wy>=262&&wy<=306)||(wx>=296&&wx<=420&&wy>=202&&wy<=218)){routeArt(...center,greet);return;}
+  if((wx>=335&&wx<=381&&wy>=262&&wy<=306)||(wx>=296&&wx<=420&&wy>=202&&wy<=218)){routeArt(...center,()=>greet());return;}
+  const guest=guestAt(wx,wy);
+  if(guest){if(near())greet(guest.name);else routeArt(...center,()=>greet(guest.name));return;}
  }
  return oldClick(e);
 };
