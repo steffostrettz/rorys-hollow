@@ -166,7 +166,70 @@ function startLynksShow(){
  <iframe id="lynksVideo" title="Lynks — Silly Boy (YouTube)" src="https://www.youtube-nocookie.com/embed/qOCIDSYen1E?autoplay=1&amp;playsinline=1&amp;rel=0" allow="accelerometer; autoplay; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen style="display:block;width:100%;height:auto;min-height:200px;aspect-ratio:16/9;border:0;border-radius:8px;background:#171724"></iframe>
  <p style="font-size:13px;margin:8px 0">If the music doesn't start, tap Play on the video. <a href="https://www.youtube.com/watch?v=qOCIDSYen1E" target="_blank" rel="noopener noreferrer" style="color:#bef7a1">Watch on YouTube</a>.</p>
  <div aria-label="Lyrics provided for the performance" style="background:#282338;border:1px solid #74647e;border-radius:8px;padding:10px 12px;line-height:1.55">
- <small>LYRICS</small><p style="margin:5px 0 0">She's got a sense of humour, yours is just shit<br>That's why she didn't laugh when you told her to<br>Get in the kitchen<br>Now quit your bitchin'<br>Poor little straight boy<br>Nobody cares that you've watched pulp fiction</p></div>`);
+ <small>LYRICS · SCROLL TO READ</small>
+ <div style="position:relative;margin:5px 0 0;min-width:0">
+ <p aria-hidden="true" style="margin:0;visibility:hidden;pointer-events:none;user-select:none">She's got a sense of humour, yours is just shit<br>That's why she didn't laugh when you told her to<br>Get in the kitchen<br>Now quit your bitchin'<br>Poor little straight boy<br>Nobody cares that you've watched pulp fiction</p>
+ <div id="lynksLyrics" role="region" aria-label="Full song lyrics" tabindex="0" style="position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;scrollbar-gutter:stable;padding-right:8px;overflow-wrap:anywhere">
+ <p style="margin:0;white-space:pre-wrap"><strong>[Verse 1]</strong>
+Poor, little, straight boy started a fight and broke a metatarsal
+Now everybody here thinks he's an asshole
+Got all his mates kicked out of the dance by the bouncer
+Not his fault, mama always told him that
+"Boys will be boys," since passing the parcel
+He's not her little shit, he's just her little rascal
+But now the time's passed, parcel is in the past
+Now anyone you pick, if you ask them, will tell you
+"He's a dick, he's a piece of shit, he's a fucking piss-slit
+He's the end bit of the banana when you peel it"
+'Cause no one wants him, nobody's laughing now
+Poor, little, straight boy, get in the bin
+
+<strong>[Chorus]</strong>
+Silly boy, you silly, little boy
+You silly boy, you silly, little boy
+You silly boy, you silly, little boy
+You silly, little boy, you silly, little boy
+
+<strong>[Verse 2]</strong>
+Hold up, let me catch my breath, I'm only getting started
+And you wanna get the rest of this repressed, hot mess
+Walking STD test
+And if you think I'm too harsh, roll back the cassette
+'Cause it's the kind of boy to take a shit in a sauna
+Kind of boy to fuck a girl twice, then ignore her
+Kind of boy to shame a sex-worker making porn, then
+Jack off to it ninety percent of his alone time
+Oh my, you have got the wrong guy
+You brought a BB gun to the gun fight
+Don't buy my CD, you don't have a drive
+And don't hit me up, silly boy, you are not my type
+
+<strong>[Chorus]</strong>
+Silly boy, you silly, little boy
+You silly boy, you silly, little boy
+You silly boy, you silly, little boy
+You silly, little boy, you silly, little boy
+You silly boy, you silly, little boy
+You silly boy, you silly, little boy
+You silly boy, you silly, little boy
+You silly, little boy, you silly, little boy
+
+<strong>[Bridge]</strong>
+She's got a sense of humour, yours is just shit
+That's why she didn't laugh when you told her to get in the kitchen
+Now quit your bitching
+Poor, little, straight boy, nobody cares that you've watched <em>Pulp Fiction</em>
+Nobody cares, nobody cares
+Nobody cares, nobody cares
+Nobody cares, nobody cares
+Nobody cares that you've watched <em>Pulp Fiction</em>
+
+<strong>[Chorus]</strong>
+Silly boy, you silly little boy (Nobody cares, nobody cares)
+(Nobody cares that you've watched <em>Pulp Fiction</em>)
+Silly boy, you silly little boy (Nobody cares, nobody cares)
+You silly boy, you silly, little boy</p>
+ </div></div></div>`);
  if(typeof requestAnimationFrame==='function')requestAnimationFrame(copyLynksStage);
 }
 modal.addEventListener?.('close',clearLynksShow);

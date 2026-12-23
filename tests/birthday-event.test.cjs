@@ -79,6 +79,16 @@ test('cake opens a Lynks performance with original YouTube player, user-supplied
  assert.ok(html.includes('youtube-nocookie.com/embed/qOCIDSYen1E'));
  assert.ok(html.includes("She's got a sense of humour, yours is just shit"));
  assert.ok(html.includes("Nobody cares that you've watched pulp fiction"));
+ assert.ok(html.includes('id="lynksLyrics"'));
+ const scrollPanel=html.slice(html.indexOf('id="lynksLyrics"'));
+ assert.ok(scrollPanel.includes('overflow-y:auto'));
+ assert.ok(scrollPanel.includes('position:absolute;inset:0'));
+ assert.ok(scrollPanel.includes('tabindex="0"'));
+ assert.ok(scrollPanel.includes('Poor, little, straight boy started a fight and broke a metatarsal'));
+ assert.ok(scrollPanel.includes('<strong>[Verse 2]</strong>'));
+ assert.ok(scrollPanel.includes('<strong>[Bridge]</strong>'));
+ assert.equal((scrollPanel.match(/<strong>\[Chorus\]<\/strong>/g)||[]).length,3);
+ assert.ok(scrollPanel.includes('You silly boy, you silly, little boy</p>'));
  h.draws.length=0;h.event.drawScene();const initial=h.draws.filter(d=>d.transform).map(d=>d.args);
  assert.ok(h.draws.some(d=>d.colour==='#74df48'),'Lynks pixel sprite drawn during show');
  assert.ok(initial.some(a=>a[0]===358&&a[1]===329),'performer begins inside cake');
