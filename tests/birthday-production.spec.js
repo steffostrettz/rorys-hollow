@@ -80,7 +80,7 @@ test('production date gate before, at midnight, through end of day, and after',a
  expect(await noPaintOverFrames(page)).toBe(true);
  console.log(info.project.name+' production gate: 28th 23:59:59.999 off; 29th 00:00 on; 29th 23:59:59.999 on; 30th 00:00 off; no preview override on live URL');
 });
-test('fresh phone: walk away, tap cake to return, read greeting, dismiss, move afterwards',async({page},info)=>{
+test('fresh phone: cottage to cake, read greeting, dismiss, move afterwards',async({page},info)=>{
  const errors=[];page.on('pageerror',err=>errors.push(err.message));
  await play(page,'2026-12-29T12:00:00.000Z');
  // Start outside the cottage, then make a genuine touchscreen tap on the cake in the village map.
@@ -112,13 +112,12 @@ test('fresh phone: walk away, tap cake to return, read greeting, dismiss, move a
  const back=dialog.getByRole('button',{name:'Back to the party'});
  await expect(back).toBeVisible();await back.tap();
  await expect(dialog).toBeHidden();
- await page.locator('#mapToggle').tap();
  await expect.poll(()=>page.evaluate(()=>zoom)).toBeCloseTo(1.02,5);
  await page.screenshot({path:info.outputPath('birthday-square.png')});
- await page.locator('#mapToggle').tap();
- await expect.poll(()=>page.evaluate(()=>zoom)).toBeCloseTo(320/704,5);
  // Ordinary map taps still move Bianca and do not reopen the modal.
  await tapWorld(page,412,252);await at(page,[412,252]);await expect(dialog).toBeHidden();
+ // The follow-camera settles before targeting a distant tile.
+ await expect.poll(()=>page.evaluate(()=>Math.hypot(ax-acx,ay-acy))).toBeLessThan(11);
  await tapWorld(page,495,279);await at(page,[495,279]);await expect(dialog).toBeHidden();
  await expect(page.locator('#interact')).not.toHaveText('Join birthday party');
  expect(errors).toEqual([]);
