@@ -3,15 +3,15 @@ const assert=require('node:assert/strict');
 const fs=require('node:fs'),vm=require('node:vm'),path=require('node:path');
 const source=fs.readFileSync(path.join(__dirname,'../birthday.js'),'utf8');
 function harness({now='2026-12-22T12:00:00Z',preview=false,query='',roryMode=false}={}){
- const calls=[],button={onclick:()=>calls.push('old-interact')};
- const ctx=new Proxy({}, {get:(o,k)=>o[k]??((...args)=>{if(k==='drawImage')calls.push('Rory');if(k==='fillText')calls.push(args[0]);})});
+ const calls=[],draws=[],button={onclick:()=>calls.push('old-interact')};
+ const ctx=new Proxy({}, {get:(o,k)=>o[k]??((...args)=>{if(k==='fillRect')draws.push({colour:o.fillStyle,args});if(k==='drawImage')calls.push('Rory');if(k==='fillText')calls.push(args[0]);})});
  class Image{constructor(){this.complete=true;this.naturalWidth=32;this.naturalHeight=56;}}
  const D=class extends Date{static now(){return Date.parse(now)}};
  const box={Date:D,Image,document:{currentScript:{dataset:{birthdayPreview:String(preview)}}},location:{search:query},URLSearchParams,ctx,artFrame:10,
   actorShadow:()=>{},humanSprite:n=>{calls.push(n);return true},residentSprite:n=>{calls.push(n);return true},person:()=>calls.push('Bianca'),
   readySprite:()=>null,s:{roryMode,started:true},ax:358,ay:275,room:null,modal:{open:false},C:{onclick:()=>calls.push('old-click'),getBoundingClientRect:()=>({left:0,top:0,width:320,height:288})},camX:0,camY:0,zoom:1,routeArt:(x,y,fn)=>{box.ax=x;box.ay=y;fn();},$:()=>button,window:{},show:html=>calls.push(html)};
  vm.createContext(box);vm.runInContext(source,box);
- return {event:box.window.Birthday,box,calls,button,setTime:t=>{now=t}};
+ return {event:box.window.Birthday,box,calls,draws,button,setTime:t=>{now=t}};
 }
 test('birthday lasts exactly 24 hours in UK winter time, only in 2026',()=>{
  const h=harness();
@@ -57,4 +57,16 @@ test('each party guest says exactly Happy birthday! together and individually',(
  for(const name of guests)assert.ok(h.calls.at(-1).includes('<b>'+name+':</b> Happy birthday!</p>'),name);
  h.setTime('2026-12-30T00:00:00Z');h.box.C.onclick({clientX:322,clientY:248});
  assert.equal(h.calls.at(-1),'old-click');
+});
+
+test('cake renders six rainbow bands and independently animated sparkles',()=>{
+ const h=harness({now:'2026-12-29T12:00:00Z'});
+ h.event.drawScene();
+ const rainbows=['#ed6f89','#f3a15e','#f8d86c','#83d49a','#73c8e5','#b59ae9'];
+ for(const colour of rainbows)assert.ok(h.draws.some(d=>d.colour===colour&&d.args[0]===337&&d.args[2]===42&&d.args[3]===2),colour);
+ const sparkles=()=>h.draws.filter(d=>d.colour==='#fffdf5').map(d=>d.args);
+ const first=sparkles();assert.ok(first.length>0);
+ h.draws.length=0;h.box.artFrame+=37;h.event.drawScene();
+ assert.ok(sparkles().length>0);assert.notDeepEqual(sparkles(),first);
+ h.box.C.onclick({clientX:358,clientY:291});assert.ok(h.calls.at(-1).includes('<b>Rory:</b> Happy birthday!</p>'));
 });

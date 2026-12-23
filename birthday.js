@@ -43,15 +43,48 @@ function decorations(){
  for(let i=0;i<42;i++){let x=302+(i*37)%112,y=267+(i*17)%43;rect(x,y,2,1,palette[i%palette.length]);}
  for(let i=0;i<13;i++){let x=306+(i*47+Math.floor(artFrame/5))%103,y=241+(i*13+Math.floor(artFrame/4))%44;rect(x,y,1+(i%2),1,palette[i%palette.length]);}
 }
+const cakeRainbow=['#ed6f89','#f3a15e','#f8d86c','#83d49a','#73c8e5','#b59ae9'];
+function rainbowTier(x,y,w,bandHeight){
+ // A layer of vanilla frosting with little pixel drips, over six rainbow sponge layers.
+ rect(x-1,y+bandHeight*6-1,w+2,2,'#665064');
+ for(let i=0;i<cakeRainbow.length;i++){
+  rect(x,y+i*bandHeight,w,bandHeight,cakeRainbow[i]);
+ }
+ rect(x,y,1,bandHeight*6,'#fff0da');
+ rect(x+w-1,y,1,bandHeight*6,'#78617c');
+ rect(x-1,y-2,w+2,2,'#fff0da');
+ for(let i=3;i<w-2;i+=7)rect(x+i,y,2,1,'#fff0da');
+}
+function cakeSparkles(){
+ // Offset the gentle twinkles so they shimmer independently rather than flash in unison.
+ const points=[[333,245,5],[340,231,25],[345,224,47],[375,223,70],[382,238,92],[379,253,36],[332,257,65],[370,243,12]];
+ for(let i=0;i<points.length;i++){
+  const [x,y,phase]=points[i],glow=(1+Math.sin((artFrame+phase)*.065))/2;
+  if(glow<.18)continue;
+  const r=glow>.75?3:glow>.44?2:1;
+  ctx.save();ctx.globalAlpha=.4+.6*glow;
+  rect(x-r,y,2*r+1,1,cakeRainbow[i%cakeRainbow.length]);
+  rect(x,y-r,1,2*r+1,cakeRainbow[(i+1)%cakeRainbow.length]);
+  rect(x,y,1,1,'#fffdf5');
+  if(r===3){rect(x-1,y-1,3,3,'#fffdf5');}
+  ctx.restore();
+ }
+}
 function cake(){
- // The table is at the front of the party, below the through-route.
+ // Preserve the existing cake footprint, table and touch target.
  ctx.save();ctx.translate(0,38);
  rect(339,263,38,3,'#795568');rect(340,253,36,13,'#644052');rect(342,258,4,10,'#704847');rect(370,258,4,10,'#704847');
- rect(337,250,42,6,'#ead4ba');rect(337,255,42,8,'#c49baf');rect(341,255,34,2,'#f3dbcc');rect(337,262,42,1,'#76556d');
- rect(343,248,30,2,'#6e555d');rect(345,241,26,7,'#cf8e9b');rect(345,240,26,3,'#fff0d1');rect(348,238,20,3,'#f9d0c9');
- rect(349,233,18,6,'#df9bab');rect(348,232,20,3,'#fff0d1');
- for(let i=0;i<5;i++){let x=351+i*3;rect(x,227,1,5,['#d495d1','#88c2bd','#e7af68'][i%3]);rect(x,225+((artFrame+i)%17<8?0:1),1,2,'#ffe29b');}
- rect(347,244,2,2,'#f9e5c7');rect(354,244,2,2,'#f9e5c7');rect(361,244,2,2,'#f9e5c7');rect(368,244,2,2,'#f9e5c7');ctx.restore();
+ rect(335,262,46,2,'#ead4ba');rect(338,264,40,1,'#a77c9e');
+ rainbowTier(337,250,42,2);
+ rainbowTier(345,242,26,1);
+ rainbowTier(349,234,18,1);
+ // Five flickering candles and a constellation of shimmering sugar sparkles.
+ for(let i=0;i<5;i++){
+  const x=351+i*3;
+  rect(x,227,1,5,cakeRainbow[i]);
+  rect(x,225+((artFrame+i)%17<8?0:1),1,2,'#ffe29b');
+ }
+ cakeSparkles();ctx.restore();
 }
 function guest(g){
  const ready=g.name==='Science Melon'?residentSprite(g.name,g.x,g.y):humanSprite(g.name==='Dr Nick'?'Dr-Nick':g.name,g.x,g.y,g.h,false);
