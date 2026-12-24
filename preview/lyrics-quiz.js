@@ -7,15 +7,20 @@
     { lyric: 'kicked out of the dance by the ____', answer: 'bouncer' },
     { lyric: 'since passing the ____', answer: 'parcel' },
     { lyric: 'he’s just her little ____', answer: 'rascal' },
-    { lyric: 'the end bit of the ____ when you peel it', answer: 'banana' }
+    { lyric: 'the end bit of the ____ when you peel it', answer: 'banana' },
+    {"artist":"Hyphen — I SAID WHAT I SAID","lyric":"If I see Mark Zuckerberg I'd slap him with a ____","answer":"iPad"},
+    {"artist":"Hyphen — I SAID WHAT I SAID","lyric":"Tell a billionaire that no ones shedding tears on the day you're ____","answer":"dead"},
+    {"artist":"Hyphen — I SAID WHAT I SAID","lyric":"Not your mother, not your father, not a single fucking ____","answer":"ex"},
+    {"artist":"Hyphen — I SAID WHAT I SAID","lyric":"Fuck you, yeah I said what I said, ____","answer":"ugh"}
   ];
+  const roundSize = 5;
   const grudge = { artist: 'Tool — The Grudge', lyric: '________!', hint: 'Imagine Maynard screaming for an unnecessarily long time.', answer: 'LET', bonus: true, points: 300 };
   const bonusPreview = () => new URLSearchParams(window.location?.search || '').get('lyricsBonus') === 'grudge';
   const normalise = value => String(value ?? '').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]/g, '');
   let round = null;
   const best = () => Math.max(
-    Number.isInteger(s.lyricsBestPoints) ? Math.max(0, Math.min(800, s.lyricsBestPoints)) : 0,
-    Number.isInteger(s.lyricsBest) ? Math.max(0, Math.min(bank.length, s.lyricsBest))*100 : 0
+    Number.isInteger(s.lyricsBestPoints) ? Math.max(0, Math.min(roundSize*100+300, s.lyricsBestPoints)) : 0,
+    Number.isInteger(s.lyricsBest) ? Math.max(0, Math.min(roundSize, s.lyricsBest))*100 : 0
   );
   const inDisco = () => room === 'library';
   const skin = 'background:linear-gradient(150deg,#302149,#1b1835);border:2px solid #e58acf;padding:16px;color:#fff1fe;text-align:center;box-shadow:inset 0 0 18px #e58acf33';
@@ -24,19 +29,22 @@
   function invite() {
     if (!inDisco()) return;
     round = null;
-    render('<p>Can you remember the missing lyric?</p><p class="muted">5 questions · No time limit · 100 points per correct answer</p><p>Starter round: Lynks — Silly Boy</p><p class="muted">Rare bonus questions can appear!</p><p>Best score: ' + best() + '</p><button style="background:#623963;width:100%" onclick="LyricsQuiz.start()">Play</button>');
+    render('<p>Can you remember the missing lyric?</p><p class="muted">5 questions · No time limit · 100 points per correct answer</p><p>Random lyrics from Lynks and Hyphen</p><p class="muted">Rare bonus questions can appear!</p><p>Best score: ' + best() + '</p><button style="background:#623963;width:100%" onclick="LyricsQuiz.start()">Play</button>');
   }
   function start() {
     if (!inDisco()) return;
-    const questions = bank.slice();
-    for (let i=questions.length-1;i>0;i--) { const j=Math.floor(Math.random()*(i+1)); [questions[i],questions[j]]=[questions[j],questions[i]]; }
+    const pool = bank.slice();
+    for (let i=pool.length-1;i>0;i--) { const j=Math.floor(Math.random()*(i+1)); [pool[i],pool[j]]=[pool[j],pool[i]]; }
+    const questions = pool.slice(0,roundSize);
+    // Keep both artists represented while the starter bank is small.
+    if (questions.every(q=>!q.artist)) questions[roundSize-1]=pool.find(q=>q.artist);
     if (bonusPreview() || Math.random()<0.2) questions.push(grudge);
     round = { questions, index:0, score:0, correct:0, result:null, ended:false };
     question();
   }
   function question() {
     const q=round.questions[round.index];
-    const progress='<p style="color:#96e7ec;font:14px monospace">'+(q.bonus?'RARE BONUS QUESTION · 300 POINTS':'QUESTION '+(round.index+1)+' / '+bank.length)+' · SCORE '+round.score+'</p>';
+    const progress='<p style="color:#96e7ec;font:14px monospace">'+(q.bonus?'RARE BONUS QUESTION · 300 POINTS':'QUESTION '+(round.index+1)+' / '+roundSize)+' · SCORE '+round.score+'</p>';
     const clue='<p class="muted">'+(q.artist||'Lynks — Silly Boy')+'</p><p style="font-size:21px;font-weight:bold;overflow-wrap:anywhere">“'+q.lyric+'”</p>'+(q.hint?'<p class="muted">'+q.hint+'</p>':'');
     const controls=round.result===null
       ? '<form onsubmit="event.preventDefault();LyricsQuiz.submit(document.getElementById(\'lyricsGuess\').value)"><label for="lyricsGuess">Missing lyric</label><input id="lyricsGuess" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="go" required placeholder="Type the missing word"><div class="actions"><button type="submit" style="background:#623963">Submit</button><button type="button" onclick="LyricsQuiz.skip()">Skip</button></div></form>'
