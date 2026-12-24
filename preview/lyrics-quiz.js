@@ -9,9 +9,14 @@
     { lyric: 'he’s just her little ____', answer: 'rascal' },
     { lyric: 'the end bit of the ____ when you peel it', answer: 'banana' }
   ];
+  const grudge = { artist: 'Tool — The Grudge', lyric: '________!', hint: 'Imagine Maynard screaming for an unnecessarily long time.', answer: 'LET', bonus: true, points: 300 };
+  const bonusPreview = () => new URLSearchParams(window.location?.search || '').get('lyricsBonus') === 'grudge';
   const normalise = value => String(value ?? '').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]/g, '');
   let round = null;
-  const best = () => Number.isInteger(s.lyricsBest) ? Math.max(0, Math.min(bank.length, s.lyricsBest)) : 0;
+  const best = () => Math.max(
+    Number.isInteger(s.lyricsBestPoints) ? Math.max(0, Math.min(800, s.lyricsBestPoints)) : 0,
+    Number.isInteger(s.lyricsBest) ? Math.max(0, Math.min(bank.length, s.lyricsBest))*100 : 0
+  );
   const inDisco = () => room === 'library';
   const skin = 'background:linear-gradient(150deg,#302149,#1b1835);border:2px solid #e58acf;padding:16px;color:#fff1fe;text-align:center;box-shadow:inset 0 0 18px #e58acf33';
   const heading = '<small style="color:#96e7ec">LET’S GO OUTSIDE · DISCO TOILETS</small><h2 style="font-family:monospace;color:#ffd0ef;margin-top:8px">GET THE LYRICS UP</h2>';
@@ -19,30 +24,32 @@
   function invite() {
     if (!inDisco()) return;
     round = null;
-    render('<p>Can you remember the missing lyric?</p><p class="muted">5 questions · No time limit · 100 points per correct answer</p><p>Starter round: Lynks — Silly Boy</p><p>Best score: ' + best()*100 + '</p><button style="background:#623963;width:100%" onclick="LyricsQuiz.start()">Play</button>');
+    render('<p>Can you remember the missing lyric?</p><p class="muted">5 questions · No time limit · 100 points per correct answer</p><p>Starter round: Lynks — Silly Boy</p><p class="muted">Rare bonus questions can appear!</p><p>Best score: ' + best() + '</p><button style="background:#623963;width:100%" onclick="LyricsQuiz.start()">Play</button>');
   }
   function start() {
     if (!inDisco()) return;
     const questions = bank.slice();
     for (let i=questions.length-1;i>0;i--) { const j=Math.floor(Math.random()*(i+1)); [questions[i],questions[j]]=[questions[j],questions[i]]; }
-    round = { questions, index:0, score:0, result:null, ended:false };
+    if (bonusPreview() || Math.random()<0.2) questions.push(grudge);
+    round = { questions, index:0, score:0, correct:0, result:null, ended:false };
     question();
   }
   function question() {
     const q=round.questions[round.index];
-    const progress='<p style="color:#96e7ec;font:14px monospace">QUESTION '+(round.index+1)+' / '+round.questions.length+' · SCORE '+round.score*100+'</p>';
-    const clue='<p class="muted">Lynks — Silly Boy</p><p style="font-size:21px;font-weight:bold;overflow-wrap:anywhere">“'+q.lyric+'”</p>';
+    const progress='<p style="color:#96e7ec;font:14px monospace">'+(q.bonus?'RARE BONUS QUESTION · 300 POINTS':'QUESTION '+(round.index+1)+' / '+bank.length)+' · SCORE '+round.score+'</p>';
+    const clue='<p class="muted">'+(q.artist||'Lynks — Silly Boy')+'</p><p style="font-size:21px;font-weight:bold;overflow-wrap:anywhere">“'+q.lyric+'”</p>'+(q.hint?'<p class="muted">'+q.hint+'</p>':'');
     const controls=round.result===null
       ? '<form onsubmit="event.preventDefault();LyricsQuiz.submit(document.getElementById(\'lyricsGuess\').value)"><label for="lyricsGuess">Missing lyric</label><input id="lyricsGuess" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="go" required placeholder="Type the missing word"><div class="actions"><button type="submit" style="background:#623963">Submit</button><button type="button" onclick="LyricsQuiz.skip()">Skip</button></div></form>'
-      : '<p role="status" style="color:'+(round.result==='correct'?'#a7fac4':'#ffd0a8')+'">'+(round.result==='correct'?'Correct! +100 points':round.result==='skip'?'Skipped.':'Not quite.')+'</p><p>Answer: <strong>'+q.answer+'</strong></p><button style="width:100%;background:#623963" onclick="LyricsQuiz.next()">'+(round.index===round.questions.length-1?'See results':'Next lyric')+'</button>';
+      : '<p role="status" style="color:'+(round.result==='correct'?'#a7fac4':'#ffd0a8')+'">'+(round.result==='correct'?(q.bonus?'Correct! +300 points. Congratulations. Your lungs are now fucked.':'Correct! +100 points'):round.result==='skip'?'Skipped.':'Not quite.')+'</p><p>Answer: <strong>'+q.answer+'</strong></p><button style="width:100%;background:#623963" onclick="LyricsQuiz.next()">'+(round.index===round.questions.length-1?'See results':round.questions[round.index+1].bonus?'Bonus lyric!':'Next lyric')+'</button>';
     render(progress+clue+controls);
   }
   function answer(value, skip=false) {
     if (!inDisco() || !round || round.ended || round.result!==null) return;
     const guess=normalise(value);
     if (!skip&&!guess) return;
-    const correct=!skip&&guess===normalise(round.questions[round.index].answer);
-    if (correct) round.score++;
+    const q=round.questions[round.index];
+    const correct=!skip&&(q.bonus?/^l+e+t+$/.test(guess):guess===normalise(q.answer));
+    if (correct) { round.score+=q.points||100; round.correct++; }
     round.result=correct?'correct':skip?'skip':'wrong';
     question();
   }
@@ -51,8 +58,8 @@
     round.index++;
     if (round.index<round.questions.length) { round.result=null; question(); return; }
     round.ended=true;
-    if (round.score>best()) { s.lyricsBest=round.score; save(); }
-    render('<p style="font-size:30px;color:#96e7ec;font-weight:bold">'+round.score*100+' / '+round.questions.length*100+'</p><p>'+round.score+' correct out of '+round.questions.length+'</p><p>Personal best: '+best()*100+'</p><div class="actions"><button onclick="LyricsQuiz.start()">Play again</button><button onclick="closeModal()">Back to disco</button></div>');
+    if (round.score>best()) { s.lyricsBestPoints=round.score; save(); }
+    render('<p style="font-size:30px;color:#96e7ec;font-weight:bold">'+round.score+' / '+round.questions.reduce((sum,q)=>sum+(q.points||100),0)+'</p><p>'+round.correct+' correct out of '+round.questions.length+'</p><p>Personal best: '+best()+'</p><div class="actions"><button onclick="LyricsQuiz.start()">Play again</button><button onclick="closeModal()">Back to disco</button></div>');
   }
   window.LyricsQuiz={invite,start,submit:value=>answer(value),skip:()=>answer('',true),next};
   // The illustrated interior shares this array with its movement and hit-test logic.
