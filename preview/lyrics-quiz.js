@@ -69,7 +69,7 @@
     round.ended=true;
     const hyphen=round.mode==='hyphen';
     if (round.score>bestFor(round.mode)) { s[songModes[round.mode].key]=round.score; save(); }
-    const celebration=hyphen?'<canvas id="hyphenForest" width="320" height="180" role="img" aria-label="Bianca crowd surfing above a dancing crowd in a forest lit with fairy lights" style="width:100%;height:auto;aspect-ratio:16/9;image-rendering:pixelated;border:2px solid #e6c881;box-shadow:none;border-radius:0;background:#151d2f"></canvas><p style="color:#fce1a3;font-weight:bold">FOREST FESTIVAL · BIANCA CROWD SURFS!</p>':'';
+    const celebration=hyphen?'<canvas id="hyphenForest" width="320" height="180" role="img" aria-label="Bianca crowd surfing above a dancing crowd in a forest lit with fairy lights" style="width:100%;height:auto;aspect-ratio:16/9;image-rendering:pixelated;border:2px solid #e6c881;box-shadow:none;border-radius:0;background:#151d2f"></canvas><p style="color:#fce1a3;font-weight:bold">Congrats! Battering ram crowd surf unlocked</p>':'';
     render(celebration+'<p style="font-size:30px;color:#96e7ec;font-weight:bold">'+round.score+' / '+round.questions.reduce((sum,q)=>sum+(q.points||100),0)+'</p><p>'+round.correct+' correct out of '+round.questions.length+'</p><p>Personal best: '+bestFor(round.mode)+'</p><div class="actions"><button onclick="LyricsQuiz.start()">Play again</button><button onclick="closeModal()">Back to disco</button></div>');
     if(hyphen) forestCelebration();
   }
