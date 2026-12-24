@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Rory’s Hollow — Hyphen Cutscene</title><style>
+*{box-sizing:border-box}body{margin:0;min-height:100dvh;display:grid;place-items:center;background:#171724;color:#f6ead9;font:16px system-ui,sans-serif;padding:16px}main{width:min(100%,960px);text-align:center}h1{font:700 clamp(21px,4vw,30px) Georgia;margin:0 0 12px}canvas{display:block;width:100%;height:auto;aspect-ratio:16/9;image-rendering:pixelated;border:2px solid #e6c881;background:#151d2f}p{color:#e6c881;font-weight:600}a{display:inline-block;color:#f5e0bd;background:#44364e;border:1px solid #a48c79;padding:11px 18px;border-radius:5px;text-decoration:none}
+</style></head><body><main><h1>Rory’s Hollow · Hyphen cutscene</h1><canvas id="hyphenForest" width="320" height="180" role="img" aria-label="Bianca crowd surfing above a dancing crowd in a forest lit with fairy lights"></canvas><p>FOREST FESTIVAL · BIANCA CROWD SURFS!</p><a href="get-the-lyrics-up.html">Back to the game</a></main><script>
+const modal={open:true}, spriteArt={Bianca:new Image()};
+spriteArt.Bianca.src='../sprite-Bianca.png';
+  function forestCelebration(){
+    const canvas=document.getElementById('hyphenForest');
+    if(!canvas)return;
+    const c=canvas.getContext('2d'); if(!c)return;
+    const sprite=typeof spriteArt!=='undefined'?spriteArt.Bianca:null;
+    const reduce=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const startTime=performance.now(), W=320,H=180;
+    const rect=(x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h));};
+    const poly=(pts,color)=>{c.fillStyle=color;c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(Math.round(x),Math.round(y)):c.moveTo(Math.round(x),Math.round(y)));c.closePath();c.fill();};
+    const line=(x,y,x2,y2,color,width=1)=>{c.strokeStyle=color;c.lineWidth=width;c.beginPath();c.moveTo(Math.round(x),Math.round(y));c.lineTo(Math.round(x2),Math.round(y2));c.stroke();};
+    const skinTones=['#f7bc96','#c98a69','#e5aa80','#985d4b','#f3cfac','#ad765c'];
+    const tops=['#6e4f85','#203c4a','#a55762','#49465e','#31686b','#a67a4e','#33293e'];
+    const audience=(x,y,i,time,back=false,surfX=160)=>{
+      const size=back?0.72:1, bounce=Math.round(Math.sin(time*3+i*1.9)*2);
+      const skin=skinTones[i%skinTones.length], top=tops[i%tops.length], hair=['#332334','#402a31','#c69358','#151824','#71494a'][i%5];
+      const yy=y+bounce, support=Math.abs(x-surfX)<43;
+      rect(x-7*size,yy-4*size,14*size,22*size,top);
+      rect(x-4*size,yy-13*size,8*size,10*size,skin);
+      rect(x-5*size,yy-15*size,10*size,4*size,hair);
+      rect(x-5*size,yy-13*size,2*size,6*size,hair);
+      const armY=support?yy-37*size:yy-(17+Math.sin(time*4+i)*7)*size;
+      const handL=x-11*size,handR=x+11*size;
+      line(x-5*size,yy,handL,armY,skin,3*size);
+      line(x+5*size,yy,handR,armY+2,skin,3*size);
+      rect(handL-2,armY-1,4,3,skin);rect(handR-2,armY+1,4,3,skin);
+      rect(handL-1,armY+4,3,2,'#eb87cc');
+    };
+    function draw(now){
+      if(!canvas.isConnected||!modal.open)return;
+      const t=reduce?0:(now-startTime)/1000;
+      c.imageSmoothingEnabled=false;
+      rect(0,0,W,H,'#121b31');rect(0,25,W,88,'#22364a');rect(0,106,W,74,'#1c3335');
+      // Distant trees and staggered trunks, with an open clearing in the middle.
+      for(let i=0;i<23;i++){const x=i*15-5,h=45+(i*29%43);poly([[x,18],[x-16,h],[x-10,h],[x-21,h+25],[x+21,h+25],[x+10,h],[x+16,h]],i%2?'#263c45':'#293e4a');rect(x-1,h+15,3,31,'#25303a');}
+      for(const [x,h,w] of [[5,102,48],[38,84,35],[76,63,28],[247,70,31],[286,92,42],[318,112,52]]){
+        rect(x-4,h-5,8,66,'#554340');rect(x-2,h-5,2,64,'#73514a');
+        poly([[x,-17],[x-w/2,32],[x-w/3,32],[x-w*.7,64],[x-w*.42,64],[x-w*.72,h],[x+w*.72,h],[x+w*.42,64],[x+w*.7,64],[x+w/3,32],[x+w/2,32]],'#173b3c');
+        poly([[x,-13],[x-w*.42,29],[x+2,25],[x+w*.36,30],[x,5]],'#2c5550');
+      }
+      // Warm overhead strings of lights and a subtle stage-light glow.
+      for(let i=0;i<2;i++){
+        for(let x=0;x<W;x+=4){const y=12+i*20+Math.sin(x/W*Math.PI)*18;rect(x,y,4,1,'#77684e');}
+        for(let x=4;x<W;x+=17){const y=14+i*20+Math.sin(x/W*Math.PI)*18,col=['#ffd88d','#ef99bd','#92dbd6'][(Math.floor(x/17)+i)%3];rect(x-2,y-2,6,6,'#574b54');rect(x-1,y-1,4,4,col);rect(x,y,2,2,'#fff2bf');}
+      }
+      poly([[148,30],[104,120],[193,120]],'#334456');poly([[188,30],[142,120],[248,120]],'#3b405a');
+      for(let i=0;i<30;i++){const x=(i*47+13)%W,y=59+(i*23)%65;rect(x,y,1,1,i%3?'#b69c74':'#e5aa8e')}
+      const surfX=160+Math.sin(t*.9)*40,surfY=96+Math.sin(t*2.8)*2;
+      for(let i=0;i<23;i++)audience(i*15-3,125,i,t,true,surfX);
+      for(let i=0;i<16;i++)audience(i*21+2,138,i+7,t,false,surfX);
+      if(sprite&&sprite.complete&&sprite.naturalWidth){
+        const h=84,w=h*sprite.naturalWidth/sprite.naturalHeight;
+        c.save();c.translate(Math.round(surfX),Math.round(surfY));c.rotate(-Math.PI/2+Math.sin(t*2)*.08);c.drawImage(sprite,-w/2,-h/2,w,h);c.restore();
+      }else{
+        // Render a recognizable temporary silhouette until the original sprite finishes loading.
+        rect(surfX-35,surfY-7,17,13,'#d8b17c');rect(surfX-29,surfY-4,10,8,'#f2c3a8');rect(surfX-12,surfY-6,29,12,'#4e5150');rect(surfX+17,surfY-5,24,9,'#2c3038');
+      }
+      for(let i=0;i<15;i++)audience(i*23-7,168,i+15,t,false,surfX);
+      for(let i=0;i<12;i++){const x=(i*47+Math.sin(t+i)*12+W)%W,y=76+((i*31+t*9)%78);rect(x,y,2,2,['#ffcc72','#ef8fba','#8ed9d1'][i%3]);}
+      if(!reduce)requestAnimationFrame(draw);
+    }
+    requestAnimationFrame(draw);
+  }
+
+if(spriteArt.Bianca.complete)forestCelebration();else {spriteArt.Bianca.onload=forestCelebration;spriteArt.Bianca.onerror=forestCelebration}
+</script></body></html>
