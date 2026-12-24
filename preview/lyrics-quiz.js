@@ -18,13 +18,14 @@
   const bonusPreview = () => new URLSearchParams(window.location?.search || '').get('lyricsBonus') === 'grudge';
   const normalise = value => String(value ?? '').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]/g, '');
   let round = null;
-  const best = () => Math.max(
-    Number.isInteger(s.lyricsBestPoints) ? Math.max(0, Math.min(roundSize*100+300, s.lyricsBestPoints)) : 0,
-    Number.isInteger(s.lyricsBest) ? Math.max(0, Math.min(roundSize, s.lyricsBest))*100 : 0
-  );
   const hyphenBank = bank.filter(q=>q.artist?.startsWith('Hyphen —'));
   const lynksBank = bank.filter(q=>!q.artist);
-  const hyphenBest = () => Number.isInteger(s.lyricsHyphenBest) ? Math.max(0,Math.min(hyphenBank.length*100+300,s.lyricsHyphenBest)) : 0;
+  const songModes = {lynks:{questions:lynksBank,key:'lyricsLynksSoloBest'},hyphen:{questions:hyphenBank,key:'lyricsHyphenSoloBest'},tool:{questions:[grudge],key:'lyricsToolSoloBest'}};
+  const bestFor = mode => {
+    const {key,questions}=songModes[mode],max=questions.reduce((sum,q)=>sum+(q.points||100),0);
+    const legacy=mode==='lynks'?Math.max(Number.isInteger(s.lyricsBest)&&s.lyricsBest<=5?s.lyricsBest*100:0,Number.isInteger(s.lyricsBestPoints)&&s.lyricsBestPoints<=max?s.lyricsBestPoints:0):mode==='hyphen'&&Number.isInteger(s.lyricsHyphenBest)&&s.lyricsHyphenBest<=max?s.lyricsHyphenBest:0;
+    return Math.max(0,legacy,Number.isInteger(s[key])?Math.min(max,s[key]):0);
+  };
   const inDisco = () => room === 'library';
   const skin = 'background:linear-gradient(150deg,#302149,#1b1835);border:2px solid #e58acf;padding:16px;color:#fff1fe;text-align:center;box-shadow:inset 0 0 18px #e58acf33';
   const heading = '<small style="color:#96e7ec">LET’S GO OUTSIDE · DISCO TOILETS</small><h2 style="font-family:monospace;color:#ffd0ef;margin-top:8px">GET THE LYRICS UP</h2>';
@@ -32,21 +33,19 @@
   function invite() {
     if (!inDisco()) return;
     round = null;
-    render('<p>Can you remember the missing lyric?</p><p class="muted">One randomly selected song per round · No time limit · 100 points per correct answer</p><p class="muted">Rare bonus questions can appear!</p><p>Best scores: Lynks '+best()+' · Hyphen '+hyphenBest()+'</p><button style="background:#623963;width:100%" onclick="LyricsQuiz.start()">Play</button>');
+    render('<p>Can you remember the missing lyric?</p><p class="muted">One song per round · No time limit</p><button style="background:#623963;width:100%" onclick="LyricsQuiz.start()">Play</button>');
   }
   function start() {
     if (!inDisco()) return;
-    const hyphen = Math.random()<0.5;
-    const questions = (hyphen?hyphenBank:lynksBank).slice();
+    const roll=Math.random(),mode=bonusPreview()||roll<0.2?'tool':roll<0.6?'hyphen':'lynks';
+    const questions=songModes[mode].questions.slice();
     for (let i=questions.length-1;i>0;i--) { const j=Math.floor(Math.random()*(i+1)); [questions[i],questions[j]]=[questions[j],questions[i]]; }
-    const regularCount=questions.length;
-    if (bonusPreview() || Math.random()<0.2) questions.push(grudge);
-    round = { mode:hyphen?'hyphen':'lynks', regularCount, questions, index:0, score:0, correct:0, result:null, ended:false };
+    round={mode,regularCount:questions.length,questions,index:0,score:0,correct:0,result:null,ended:false};
     question();
   }
   function question() {
     const q=round.questions[round.index];
-    const progress='<p style="color:#96e7ec;font:14px monospace">'+(q.bonus?'RARE BONUS QUESTION · 300 POINTS':'QUESTION '+(round.index+1)+' / '+round.regularCount)+' · SCORE '+round.score+'</p>';
+    const progress='<p style="color:#96e7ec;font:14px monospace">'+(q.bonus?'RARE BONUS ROUND · 300 POINTS':'QUESTION '+(round.index+1)+' / '+round.regularCount)+' · SCORE '+round.score+'</p>';
     const clue='<p class="muted">'+(q.artist||'Lynks — Silly Boy')+'</p><p style="font-size:21px;font-weight:bold;overflow-wrap:anywhere">“'+q.lyric+'”</p>'+(q.hint?'<p class="muted">'+q.hint+'</p>':'');
     const controls=round.result===null
       ? '<form onsubmit="event.preventDefault();LyricsQuiz.submit(document.getElementById(\'lyricsGuess\').value)"><label for="lyricsGuess">Missing lyric</label><input id="lyricsGuess" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="go" required placeholder="Type the missing word"><div class="actions"><button type="submit" style="background:#623963">Submit</button><button type="button" onclick="LyricsQuiz.skip()">Skip</button></div></form>'
@@ -69,10 +68,9 @@
     if (round.index<round.questions.length) { round.result=null; question(); return; }
     round.ended=true;
     const hyphen=round.mode==='hyphen';
-    if (hyphen) { if(round.score>hyphenBest()) {s.lyricsHyphenBest=round.score;save();} }
-    else if (round.score>best()) { s.lyricsBestPoints=round.score; save(); }
+    if (round.score>bestFor(round.mode)) { s[songModes[round.mode].key]=round.score; save(); }
     const celebration=hyphen?'<canvas id="hyphenForest" width="320" height="180" role="img" aria-label="Bianca crowd surfing above a dancing crowd in a forest lit with fairy lights" style="width:100%;height:auto;aspect-ratio:16/9;image-rendering:pixelated;border:2px solid #e6c881;box-shadow:none;border-radius:0;background:#151d2f"></canvas><p style="color:#fce1a3;font-weight:bold">FOREST FESTIVAL · BIANCA CROWD SURFS!</p>':'';
-    render(celebration+'<p style="font-size:30px;color:#96e7ec;font-weight:bold">'+round.score+' / '+round.questions.reduce((sum,q)=>sum+(q.points||100),0)+'</p><p>'+round.correct+' correct out of '+round.questions.length+'</p><p>Personal best: '+(hyphen?hyphenBest():best())+'</p><div class="actions"><button onclick="LyricsQuiz.start()">Play again</button><button onclick="closeModal()">Back to disco</button></div>');
+    render(celebration+'<p style="font-size:30px;color:#96e7ec;font-weight:bold">'+round.score+' / '+round.questions.reduce((sum,q)=>sum+(q.points||100),0)+'</p><p>'+round.correct+' correct out of '+round.questions.length+'</p><p>Personal best: '+bestFor(round.mode)+'</p><div class="actions"><button onclick="LyricsQuiz.start()">Play again</button><button onclick="closeModal()">Back to disco</button></div>');
     if(hyphen) forestCelebration();
   }
   // A tiny original pixel-art forest concert cutscene, using the existing Bianca sprite.
