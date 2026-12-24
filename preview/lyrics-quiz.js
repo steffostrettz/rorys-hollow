@@ -22,6 +22,8 @@
     Number.isInteger(s.lyricsBestPoints) ? Math.max(0, Math.min(roundSize*100+300, s.lyricsBestPoints)) : 0,
     Number.isInteger(s.lyricsBest) ? Math.max(0, Math.min(roundSize, s.lyricsBest))*100 : 0
   );
+  const hyphenBank = bank.filter(q=>q.artist?.startsWith('Hyphen —'));
+  const hyphenBest = () => Number.isInteger(s.lyricsHyphenBest) ? Math.max(0,Math.min(hyphenBank.length*100,s.lyricsHyphenBest)) : 0;
   const inDisco = () => room === 'library';
   const skin = 'background:linear-gradient(150deg,#302149,#1b1835);border:2px solid #e58acf;padding:16px;color:#fff1fe;text-align:center;box-shadow:inset 0 0 18px #e58acf33';
   const heading = '<small style="color:#96e7ec">LET’S GO OUTSIDE · DISCO TOILETS</small><h2 style="font-family:monospace;color:#ffd0ef;margin-top:8px">GET THE LYRICS UP</h2>';
@@ -29,22 +31,23 @@
   function invite() {
     if (!inDisco()) return;
     round = null;
-    render('<p>Can you remember the missing lyric?</p><p class="muted">5 questions · No time limit · 100 points per correct answer</p><p>Random lyrics from Lynks and Hyphen</p><p class="muted">Rare bonus questions can appear!</p><p>Best score: ' + best() + '</p><button style="background:#623963;width:100%" onclick="LyricsQuiz.start()">Play</button>');
+    render('<p>Can you remember the missing lyric?</p><p class="muted">5 questions · No time limit · 100 points per correct answer</p><p>Random lyrics from Lynks and Hyphen</p><p class="muted">Rare bonus questions can appear!</p><p>Best score: ' + best() + '</p><button style="background:#623963;width:100%" onclick="LyricsQuiz.start()">Play mixed quiz</button><button style="background:#37575e;width:100%;margin-top:8px" onclick="LyricsQuiz.start(\'hyphen\')">Hyphen round · '+hyphenBank.length+' questions</button><p class="muted">Hyphen best: '+hyphenBest()+'</p>');
   }
-  function start() {
+  function start(mode='mixed') {
     if (!inDisco()) return;
-    const pool = bank.slice();
+    const dedicated = mode==='hyphen';
+    const pool = (dedicated?hyphenBank:bank).slice();
     for (let i=pool.length-1;i>0;i--) { const j=Math.floor(Math.random()*(i+1)); [pool[i],pool[j]]=[pool[j],pool[i]]; }
-    const questions = pool.slice(0,roundSize);
+    const questions = dedicated?pool:pool.slice(0,roundSize);
     // Keep both artists represented while the starter bank is small.
-    if (questions.every(q=>!q.artist)) questions[roundSize-1]=pool.find(q=>q.artist);
-    if (bonusPreview() || Math.random()<0.2) questions.push(grudge);
-    round = { questions, index:0, score:0, correct:0, result:null, ended:false };
+    if (!dedicated && questions.every(q=>!q.artist)) questions[roundSize-1]=pool.find(q=>q.artist);
+    if (!dedicated && (bonusPreview() || Math.random()<0.2)) questions.push(grudge);
+    round = { mode:dedicated?'hyphen':'mixed', regularCount:dedicated?hyphenBank.length:roundSize, questions, index:0, score:0, correct:0, result:null, ended:false };
     question();
   }
   function question() {
     const q=round.questions[round.index];
-    const progress='<p style="color:#96e7ec;font:14px monospace">'+(q.bonus?'RARE BONUS QUESTION · 300 POINTS':'QUESTION '+(round.index+1)+' / '+roundSize)+' · SCORE '+round.score+'</p>';
+    const progress='<p style="color:#96e7ec;font:14px monospace">'+(q.bonus?'RARE BONUS QUESTION · 300 POINTS':'QUESTION '+(round.index+1)+' / '+round.regularCount)+' · SCORE '+round.score+'</p>';
     const clue='<p class="muted">'+(q.artist||'Lynks — Silly Boy')+'</p><p style="font-size:21px;font-weight:bold;overflow-wrap:anywhere">“'+q.lyric+'”</p>'+(q.hint?'<p class="muted">'+q.hint+'</p>':'');
     const controls=round.result===null
       ? '<form onsubmit="event.preventDefault();LyricsQuiz.submit(document.getElementById(\'lyricsGuess\').value)"><label for="lyricsGuess">Missing lyric</label><input id="lyricsGuess" autocomplete="off" autocapitalize="none" spellcheck="false" enterkeyhint="go" required placeholder="Type the missing word"><div class="actions"><button type="submit" style="background:#623963">Submit</button><button type="button" onclick="LyricsQuiz.skip()">Skip</button></div></form>'
@@ -66,8 +69,75 @@
     round.index++;
     if (round.index<round.questions.length) { round.result=null; question(); return; }
     round.ended=true;
-    if (round.score>best()) { s.lyricsBestPoints=round.score; save(); }
-    render('<p style="font-size:30px;color:#96e7ec;font-weight:bold">'+round.score+' / '+round.questions.reduce((sum,q)=>sum+(q.points||100),0)+'</p><p>'+round.correct+' correct out of '+round.questions.length+'</p><p>Personal best: '+best()+'</p><div class="actions"><button onclick="LyricsQuiz.start()">Play again</button><button onclick="closeModal()">Back to disco</button></div>');
+    const hyphen=round.mode==='hyphen';
+    if (hyphen) { if(round.score>hyphenBest()) {s.lyricsHyphenBest=round.score;save();} }
+    else if (round.score>best()) { s.lyricsBestPoints=round.score; save(); }
+    const celebration=hyphen?'<canvas id="hyphenForest" width="320" height="180" role="img" aria-label="Bianca crowd surfing above a dancing crowd in a forest lit with fairy lights" style="width:100%;height:auto;aspect-ratio:16/9;image-rendering:pixelated;border:2px solid #e6c881;box-shadow:none;border-radius:0;background:#151d2f"></canvas><p style="color:#fce1a3;font-weight:bold">FOREST FESTIVAL · BIANCA CROWD SURFS!</p>':'';
+    render(celebration+'<p style="font-size:30px;color:#96e7ec;font-weight:bold">'+round.score+' / '+round.questions.reduce((sum,q)=>sum+(q.points||100),0)+'</p><p>'+round.correct+' correct out of '+round.questions.length+'</p><p>Personal best: '+(hyphen?hyphenBest():best())+'</p><div class="actions"><button onclick="LyricsQuiz.start('+ (hyphen?"'hyphen'":"") +')">Play again</button><button onclick="LyricsQuiz.invite()">Other rounds</button><button onclick="closeModal()">Back to disco</button></div>');
+    if(hyphen) forestCelebration();
+  }
+  // A tiny original pixel-art forest concert cutscene, using the existing Bianca sprite.
+  function forestCelebration(){
+    const canvas=document.getElementById('hyphenForest');
+    if(!canvas)return;
+    const c=canvas.getContext('2d'); if(!c)return;
+    const sprite=typeof spriteArt!=='undefined'?spriteArt.Bianca:null;
+    const reduce=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const startTime=performance.now(), W=320,H=180;
+    const rect=(x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h));};
+    const poly=(pts,color)=>{c.fillStyle=color;c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(Math.round(x),Math.round(y)):c.moveTo(Math.round(x),Math.round(y)));c.closePath();c.fill();};
+    const line=(x,y,x2,y2,color,width=1)=>{c.strokeStyle=color;c.lineWidth=width;c.beginPath();c.moveTo(Math.round(x),Math.round(y));c.lineTo(Math.round(x2),Math.round(y2));c.stroke();};
+    const skinTones=['#f7bc96','#c98a69','#e5aa80','#985d4b','#f3cfac','#ad765c'];
+    const tops=['#6e4f85','#203c4a','#a55762','#49465e','#31686b','#a67a4e','#33293e'];
+    const audience=(x,y,i,time,back=false,surfX=160)=>{
+      const size=back?0.72:1, bounce=Math.round(Math.sin(time*3+i*1.9)*2);
+      const skin=skinTones[i%skinTones.length], top=tops[i%tops.length], hair=['#332334','#402a31','#c69358','#151824','#71494a'][i%5];
+      const yy=y+bounce, support=Math.abs(x-surfX)<43;
+      rect(x-7*size,yy-4*size,14*size,22*size,top);
+      rect(x-4*size,yy-13*size,8*size,10*size,skin);
+      rect(x-5*size,yy-15*size,10*size,4*size,hair);
+      rect(x-5*size,yy-13*size,2*size,6*size,hair);
+      const armY=support?yy-37*size:yy-(17+Math.sin(time*4+i)*7)*size;
+      const handL=x-11*size,handR=x+11*size;
+      line(x-5*size,yy,handL,armY,skin,3*size);
+      line(x+5*size,yy,handR,armY+2,skin,3*size);
+      rect(handL-2,armY-1,4,3,skin);rect(handR-2,armY+1,4,3,skin);
+      rect(handL-1,armY+4,3,2,'#eb87cc');
+    };
+    function draw(now){
+      if(!canvas.isConnected||!modal.open)return;
+      const t=reduce?0:(now-startTime)/1000;
+      c.imageSmoothingEnabled=false;
+      rect(0,0,W,H,'#121b31');rect(0,25,W,88,'#22364a');rect(0,106,W,74,'#1c3335');
+      // Distant trees and staggered trunks, with an open clearing in the middle.
+      for(let i=0;i<23;i++){const x=i*15-5,h=45+(i*29%43);poly([[x,18],[x-16,h],[x-10,h],[x-21,h+25],[x+21,h+25],[x+10,h],[x+16,h]],i%2?'#263c45':'#293e4a');rect(x-1,h+15,3,31,'#25303a');}
+      for(const [x,h,w] of [[5,102,48],[38,84,35],[76,63,28],[247,70,31],[286,92,42],[318,112,52]]){
+        rect(x-4,h-5,8,66,'#554340');rect(x-2,h-5,2,64,'#73514a');
+        poly([[x,-17],[x-w/2,32],[x-w/3,32],[x-w*.7,64],[x-w*.42,64],[x-w*.72,h],[x+w*.72,h],[x+w*.42,64],[x+w*.7,64],[x+w/3,32],[x+w/2,32]],'#173b3c');
+        poly([[x,-13],[x-w*.42,29],[x+2,25],[x+w*.36,30],[x,5]],'#2c5550');
+      }
+      // Warm overhead strings of lights and a subtle stage-light glow.
+      for(let i=0;i<2;i++){
+        for(let x=0;x<W;x+=4){const y=12+i*20+Math.sin(x/W*Math.PI)*18;rect(x,y,4,1,'#77684e');}
+        for(let x=4;x<W;x+=17){const y=14+i*20+Math.sin(x/W*Math.PI)*18,col=['#ffd88d','#ef99bd','#92dbd6'][(Math.floor(x/17)+i)%3];rect(x-2,y-2,6,6,'#574b54');rect(x-1,y-1,4,4,col);rect(x,y,2,2,'#fff2bf');}
+      }
+      poly([[148,30],[104,120],[193,120]],'#334456');poly([[188,30],[142,120],[248,120]],'#3b405a');
+      for(let i=0;i<30;i++){const x=(i*47+13)%W,y=59+(i*23)%65;rect(x,y,1,1,i%3?'#b69c74':'#e5aa8e')}
+      const surfX=160+Math.sin(t*.9)*40,surfY=96+Math.sin(t*2.8)*2;
+      for(let i=0;i<23;i++)audience(i*15-3,125,i,t,true,surfX);
+      for(let i=0;i<16;i++)audience(i*21+2,138,i+7,t,false,surfX);
+      if(sprite&&sprite.complete&&sprite.naturalWidth){
+        const h=84,w=h*sprite.naturalWidth/sprite.naturalHeight;
+        c.save();c.translate(Math.round(surfX),Math.round(surfY));c.rotate(-Math.PI/2+Math.sin(t*2)*.08);c.drawImage(sprite,-w/2,-h/2,w,h);c.restore();
+      }else{
+        // Render a recognizable temporary silhouette until the original sprite finishes loading.
+        rect(surfX-35,surfY-7,17,13,'#d8b17c');rect(surfX-29,surfY-4,10,8,'#f2c3a8');rect(surfX-12,surfY-6,29,12,'#4e5150');rect(surfX+17,surfY-5,24,9,'#2c3038');
+      }
+      for(let i=0;i<15;i++)audience(i*23-7,168,i+15,t,false,surfX);
+      for(let i=0;i<12;i++){const x=(i*47+Math.sin(t+i)*12+W)%W,y=76+((i*31+t*9)%78);rect(x,y,2,2,['#ffcc72','#ef8fba','#8ed9d1'][i%3]);}
+      if(!reduce)requestAnimationFrame(draw);
+    }
+    requestAnimationFrame(draw);
   }
   window.LyricsQuiz={invite,start,submit:value=>answer(value),skip:()=>answer('',true),next};
   // The illustrated interior shares this array with its movement and hit-test logic.
