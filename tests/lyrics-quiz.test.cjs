@@ -1,6 +1,6 @@
 const assert=require('node:assert/strict'),vm=require('node:vm');
 const fs=require('node:fs');let html='',saves=0;
-const context={window:{},room:'library',s:{},save:()=>saves++,show:v=>html=v,rooms:{library:{spots:[[225,177,'Disco switch',()=>{}],[160,220,'Dance floor',()=>{}]]}},Math:Object.assign(Object.create(Math),{random:()=>0.5}),URLSearchParams};
+const context={document:{getElementById:()=>null},window:{},room:'library',s:{},save:()=>saves++,show:v=>html=v,rooms:{library:{spots:[[225,177,'Disco switch',()=>{}],[160,220,'Dance floor',()=>{}]]}},Math:Object.assign(Object.create(Math),{random:()=>0.5}),URLSearchParams};
 vm.createContext(context);vm.runInContext(fs.readFileSync(require('node:path').join(__dirname,'../preview/lyrics-quiz.js'),'utf8'),context);
 const q=context.window.LyricsQuiz, spot=context.rooms.library.spots[1];
 assert.equal(spot[2],'Get the Lyrics Up');spot[3]();assert.match(html,/Random lyrics from Lynks and Hyphen/);q.start();
@@ -29,3 +29,16 @@ let seed=87;
 context.Math.random=()=>{seed=(1664525*seed+1013904223)>>>0;return seed/4294967296};
 for(let r=0;r<40;r++){q.start();const artists=new Set(),roundAnswers=new Set();for(let i=0;i<5;i++){assert.match(html,new RegExp('QUESTION '+(i+1)+' / 5'));const a=Object.keys(answers).find(k=>html.includes(answers[k]));assert.ok(a);assert.ok(!roundAnswers.has(a));roundAnswers.add(a);if(html.includes('Hyphen — I SAID WHAT I SAID')){hyphenSeen.add(a);artists.add('Hyphen')}else artists.add('Lynks');q.submit(a);assert.match(html,/Correct!/);q.next()}assert.equal(artists.size,2);if(html.includes('RARE BONUS QUESTION')){q.skip();q.next()}}
 assert.deepEqual([...hyphenSeen].sort(),['dead','ex','ipad','ugh']);console.log('PASS: all four Hyphen questions appear, artist mixing, five regular questions, no duplicate questions.');
+// Dedicated Hyphen end-of-round cutscene is independent of the mixed best score.
+context.window.location={search:'?lyricsBonus=grudge'};spot[3]();assert.match(html,/Hyphen round · 4 questions/);q.start('hyphen');
+const found=new Set();for(let i=0;i<4;i++){assert.match(html,new RegExp('QUESTION '+(i+1)+' / 4'));assert.match(html,/Hyphen — I SAID WHAT I SAID/);const a=Object.keys(answers).find(k=>html.includes(answers[k]));found.add(a);q.submit(a);q.next()}
+assert.equal(found.size,4);assert.match(html,/id="hyphenForest"/);assert.match(html,/400 \/ 400/);assert.equal(context.s.lyricsHyphenBest,400);assert.equal(context.s.lyricsBestPoints,800);
+q.start('hyphen');for(let i=0;i<4;i++){q.skip();q.next()}assert.match(html,/id="hyphenForest"/);assert.match(html,/0 \/ 400/);assert.equal(context.s.lyricsHyphenBest,400);console.log('PASS: dedicated Hyphen round, all questions, separate high score, forest celebration on completion including skips.');
+// Verify the cutscene draws the actual Bianca sprite and stops after closing.
+let callback, drawn=0, requested=0;
+const sprite={complete:true,naturalWidth:64,naturalHeight:128};
+const drawing=new Proxy({drawImage:im=>{assert.equal(im,sprite);drawn++}},{get:(o,k)=>o[k]||(()=>{}),set:(o,k,v)=>(o[k]=v,true)});
+const canvas={isConnected:true,getContext:()=>drawing};
+context.document.getElementById=()=>canvas;context.spriteArt={Bianca:sprite};context.modal={open:true};context.performance={now:()=>0};context.requestAnimationFrame=f=>{callback=f;requested++};
+q.start('hyphen');for(let i=0;i<4;i++){q.skip();q.next()}assert.equal(requested,1);callback(500);assert.equal(drawn,1);assert.equal(requested,2);context.modal.open=false;callback(1000);assert.equal(requested,2);
+console.log('PASS: cutscene animates existing Bianca sprite and stops after modal closes.');
