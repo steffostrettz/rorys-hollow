@@ -133,10 +133,61 @@
           "Lisa"
         ]
       ]
+    },
+    {
+      "mode": "architects",
+      "artist": "Architects — Black Lungs",
+      "key": "lyricsArchitectsSoloBest",
+      "questions": [
+        [
+          "You wanna make your Hell a ____?",
+          "reality"
+        ],
+        [
+          "Black lungs for the young if they dare to ____",
+          "breathe"
+        ],
+        [
+          "Sure sounds like ____ to me",
+          "heaven"
+        ],
+        [
+          "You've gotta cut the roots to kill the ____",
+          "weeds"
+        ],
+        [
+          "No place to go if we don't ____",
+          "believe"
+        ],
+        [
+          "Good Lord, it's enough to plague a ____",
+          "saint"
+        ]
+      ]
+    },
+    {
+      "mode": "einsturzendeNeubauten",
+      "artist": "Einstürzende Neubauten — Silence is Sexy",
+      "key": "lyricsEinsturzendeNeubautenSoloBest",
+      "questions": [
+        [
+          "____ is sexy",
+          "Silence"
+        ],
+        [
+          "So ____",
+          "sexy"
+        ],
+        [
+          "Silence is ____ sexy at all",
+          "not"
+        ]
+      ]
     }
   ];
   for(const song of extraSongs) songModes[song.mode]={key:song.key,questions:song.questions.map(([lyric,answer])=>({artist:song.artist,lyric,answer}))};
   const regularModes=Object.keys(songModes).filter(mode=>mode!=='tool');
+  const priorRegularModes=['lynks','hyphen','sleepToken','electricCallboy','arcaneRoots','nickelback','systemOfADown'];
   const shuffled=items=>{const result=items.slice();for(let i=result.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[result[i],result[j]]=[result[j],result[i]];}return result;};
   const ukDay=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).filter(p=>p.type!=='literal').map(p=>p.value).join('-');
   function chooseDailySong(){
@@ -161,8 +212,18 @@
         const pending=old.queue.indexOf('tool');
         bonusAt=pending>=0?position+pending:0;
       }
-      cycle={version:2,day,regularQueue:[],position,bonusAt,last,lastRegular};
+      cycle={version:2,day,regularCatalog:regularModes.slice(),regularQueue:[],position,bonusAt,last,lastRegular};
     }
+    // Newly added songs join the unplayed portion of today's current rotation.
+    const priorCatalog=Array.isArray(cycle.regularCatalog)?cycle.regularCatalog:priorRegularModes;
+    const additions=regularModes.filter(mode=>!priorCatalog.includes(mode));
+    if(additions.length){
+      cycle.regularQueue=shuffled([...new Set([...cycle.regularQueue,...additions])]);
+      if(cycle.regularQueue[0]===cycle.lastRegular&&cycle.regularQueue.length>1){
+        [cycle.regularQueue[0],cycle.regularQueue[1]]=[cycle.regularQueue[1],cycle.regularQueue[0]];
+      }
+    }
+    cycle.regularCatalog=regularModes.slice();
     if(cycle.position===0){
       const first=cycle.last==='tool'?1:0;
       cycle.bonusAt=first+Math.floor(Math.random()*(5-first));
