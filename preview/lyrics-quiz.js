@@ -21,36 +21,168 @@
   const hyphenBank = bank.filter(q=>q.artist?.startsWith('Hyphen —'));
   const lynksBank = bank.filter(q=>!q.artist);
   const songModes = {lynks:{questions:lynksBank,key:'lyricsLynksSoloBest'},hyphen:{questions:hyphenBank,key:'lyricsHyphenSoloBest'},tool:{questions:[grudge],key:'lyricsToolSoloBest'}};
+  // Additional rounds use only the supplied lyric lines.
+  const extraSongs = [
+    {
+      "mode": "sleepToken",
+      "artist": "Sleep Token — The Offering",
+      "key": "lyricsSleepTokenSoloBest",
+      "questions": [
+        [
+          "And you are a ____, entwined with all",
+          "garden"
+        ],
+        [
+          "You are the silence on sacred ____",
+          "shores"
+        ],
+        [
+          "You've got diamonds for ____, my love",
+          "teeth"
+        ],
+        [
+          "So take a ____ of",
+          "bite"
+        ],
+        [
+          "I want to turn the ____ once again, oh",
+          "page"
+        ]
+      ]
+    },
+    {
+      "mode": "electricCallboy",
+      "artist": "Electric Callboy — Operator Elevator",
+      "key": "lyricsElectricCallboySoloBest",
+      "questions": [
+        [
+          "I wanna show you my ____",
+          "world"
+        ],
+        [
+          "Where the ____ goes up and down",
+          "beat"
+        ],
+        [
+          "Let me open the ____",
+          "door"
+        ],
+        [
+          "Down, ____",
+          "down"
+        ]
+      ]
+    },
+    {
+      "mode": "arcaneRoots",
+      "artist": "Arcane Roots — You Are",
+      "key": "lyricsArcaneRootsSoloBest",
+      "questions": [
+        [
+          "So let's build a ____ though I don't know how",
+          "house"
+        ],
+        [
+          "Let's make it some ____",
+          "place"
+        ],
+        [
+          "That we'll call ____",
+          "home"
+        ]
+      ]
+    },
+    {
+      "mode": "nickelback",
+      "artist": "Nickelback — Rockstar",
+      "key": "lyricsNickelbackSoloBest",
+      "questions": [
+        [
+          "I wanna be great like Elvis without the ____",
+          "tassels"
+        ],
+        [
+          "Hire eight bodyguards that love to beat up ____",
+          "assholes"
+        ],
+        [
+          "Sign a couple autographs, so I can eat my meals for ____",
+          "free"
+        ],
+        [
+          "(I'll have the ____, ha, ha)",
+          "quesadilla"
+        ]
+      ]
+    },
+    {
+      "mode": "systemOfADown",
+      "artist": "System of a Down — Radio/Video",
+      "key": "lyricsSystemOfADownSoloBest",
+      "questions": [
+        [
+          "They take me ____ from",
+          "away"
+        ],
+        [
+          "The strangest ____",
+          "places"
+        ],
+        [
+          "Sweet Danny and ____",
+          "Lisa"
+        ]
+      ]
+    }
+  ];
+  for(const song of extraSongs) songModes[song.mode]={key:song.key,questions:song.questions.map(([lyric,answer])=>({artist:song.artist,lyric,answer}))};
+  const regularModes=Object.keys(songModes).filter(mode=>mode!=='tool');
+  const shuffled=items=>{const result=items.slice();for(let i=result.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[result[i],result[j]]=[result[j],result[i]];}return result;};
   const ukDay=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).filter(p=>p.type!=='literal').map(p=>p.value).join('-');
-  const nextRegular=mode=>mode==='lynks'?'hyphen':'lynks';
   function chooseDailySong(){
-    // The diagnostic preview is intentionally isolated from the daily rotation.
     if(bonusPreview())return 'tool';
-    const day=ukDay();
-    let cycle=s.lyricsRotation;
-    const validRegular=mode=>mode==='lynks'||mode==='hyphen';
+    const day=ukDay(),old=s.lyricsRotation;
+    const validRegular=mode=>regularModes.includes(mode);
     const validMode=mode=>Object.hasOwn(songModes,mode);
-    if(!cycle||cycle.day!==day||!validRegular(cycle.nextRegular)||!Array.isArray(cycle.queue)||cycle.queue.length>5||
-       !cycle.queue.every(validMode)||!(cycle.last===null||validMode(cycle.last))||
-       cycle.queue.some((mode,i)=>mode===(i?cycle.queue[i-1]:cycle.last))){
-      cycle={day,nextRegular:Math.random()<0.5?'lynks':'hyphen',queue:[],last:null};
+    const sameDay=old?.day===day;
+    let cycle=old;
+    const valid=sameDay&&cycle.version===2&&Number.isInteger(cycle.position)&&cycle.position>=0&&cycle.position<5&&
+      (cycle.position===0||Number.isInteger(cycle.bonusAt)&&cycle.bonusAt>=0&&cycle.bonusAt<5)&&
+      Array.isArray(cycle.regularQueue)&&cycle.regularQueue.every(validRegular)&&new Set(cycle.regularQueue).size===cycle.regularQueue.length&&
+      (cycle.last===null||validMode(cycle.last))&&(cycle.lastRegular===null||validRegular(cycle.lastRegular))&&
+      !(cycle.regularQueue.length&&cycle.regularQueue[0]===cycle.lastRegular);
+    if(!valid){
+      const last=sameDay&&validMode(old.last)?old.last:null;
+      const lastRegular=sameDay&&validRegular(old.lastRegular)?old.lastRegular:validRegular(last)?last:null;
+      let position=0,bonusAt=null;
+      // Migrate the previous daily batch without forcing a repeated song or a second bonus.
+      if(sameDay&&Array.isArray(old.queue)&&old.queue.length<5&&old.queue.length>0&&old.queue.every(validMode)){
+        position=5-old.queue.length;
+        const pending=old.queue.indexOf('tool');
+        bonusAt=pending>=0?position+pending:0;
+      }
+      cycle={version:2,day,regularQueue:[],position,bonusAt,last,lastRegular};
     }
-    if(!cycle.queue.length){
-      // Four alternating regular rounds and one randomly placed rare bonus.
-      // Exclude the first slot if the last round was Tool, preventing repeats across batches.
-      let mode=cycle.nextRegular;
-      const queue=[];
-      for(let i=0;i<4;i++){queue.push(mode);mode=nextRegular(mode);}
+    if(cycle.position===0){
       const first=cycle.last==='tool'?1:0;
-      const slot=first+Math.floor(Math.random()*(5-first));
-      queue.splice(slot,0,'tool');
-      cycle.queue=queue;
+      cycle.bonusAt=first+Math.floor(Math.random()*(5-first));
     }
-    const chosen=cycle.queue.shift();
-    if(validRegular(chosen))cycle.nextRegular=nextRegular(chosen);
+    let chosen;
+    if(cycle.position===cycle.bonusAt&&cycle.last!=='tool')chosen='tool';
+    else {
+      if(!cycle.regularQueue.length){
+        cycle.regularQueue=shuffled(regularModes);
+        if(cycle.regularQueue[0]===cycle.lastRegular&&cycle.regularQueue.length>1){
+          [cycle.regularQueue[0],cycle.regularQueue[1]]=[cycle.regularQueue[1],cycle.regularQueue[0]];
+        }
+      }
+      chosen=cycle.regularQueue.shift();
+      cycle.lastRegular=chosen;
+    }
     cycle.last=chosen;
+    cycle.position=(cycle.position+1)%5;
     s.lyricsRotation=cycle;
-    save(); // Advance on start, so abandoning or reloading cannot repeat the same song.
+    save();
     return chosen;
   }
   const bestFor = mode => {
