@@ -20,7 +20,7 @@
   let round = null;
   const hyphenBank = bank.filter(q=>q.artist?.startsWith('Hyphen —'));
   const lynksBank = bank.filter(q=>!q.artist);
-  const songModes = {lynks:{questions:lynksBank,key:'lyricsLynksSoloBest'},hyphen:{questions:hyphenBank,key:'lyricsHyphenSoloBest'},tool:{questions:[grudge],key:'lyricsToolSoloBest'}};
+  const songModes = {lynks:{artist:'Lynks — Silly Boy',questions:lynksBank,key:'lyricsLynksSoloBest'},hyphen:{artist:'Hyphen — I SAID WHAT I SAID',questions:hyphenBank,key:'lyricsHyphenSoloBest'},tool:{artist:'Tool — The Grudge',questions:[grudge],key:'lyricsToolSoloBest'}};
   // Additional rounds use only the supplied lyric lines.
   const extraSongs = [
     {
@@ -185,7 +185,7 @@
       ]
     }
   ];
-  for(const song of extraSongs) songModes[song.mode]={key:song.key,questions:song.questions.map(([lyric,answer])=>({artist:song.artist,lyric,answer}))};
+  for(const song of extraSongs) songModes[song.mode]={artist:song.artist,key:song.key,questions:song.questions.map(([lyric,answer])=>({artist:song.artist,lyric,answer}))};
   const regularModes=Object.keys(songModes).filter(mode=>mode!=='tool');
   const priorRegularModes=['lynks','hyphen','sleepToken','electricCallboy','arcaneRoots','nickelback','systemOfADown'];
   const shuffled=items=>{const result=items.slice();for(let i=result.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[result[i],result[j]]=[result[j],result[i]];}return result;};
@@ -251,14 +251,48 @@
     const legacy=mode==='lynks'?Math.max(Number.isInteger(s.lyricsBest)&&s.lyricsBest<=5?s.lyricsBest*100:0,Number.isInteger(s.lyricsBestPoints)&&s.lyricsBestPoints<=max?s.lyricsBestPoints:0):mode==='hyphen'&&Number.isInteger(s.lyricsHyphenBest)&&s.lyricsHyphenBest<=max?s.lyricsHyphenBest:0;
     return Math.max(0,legacy,Number.isInteger(s[key])?Math.min(max,s[key]):0);
   };
+  const maxFor=mode=>songModes[mode].questions.reduce((sum,q)=>sum+(q.points||100),0);
+  const scoreModes=[...regularModes,'tool'];
+  const rankScores=entries=>entries.sort((a,b)=>b.score-a.score || (b.score/maxFor(b.mode)-a.score/maxFor(a.mode))).slice(0,10);
+  // Preserve existing personal bests as historical entries when the scorecard first appears.
+  // Future entries represent completed rounds only, including zero-point rounds.
+  function scoreCard(){
+    const old=s.lyricsScoreCard;
+    if(old?.version===1&&Array.isArray(old.entries)&&Array.isArray(old.played)){
+      return {version:1,entries:rankScores(old.entries.filter(e=>e&&scoreModes.includes(e.mode)&&Number.isInteger(e.score)&&e.score>=0&&e.score<=maxFor(e.mode))),played:[...new Set(old.played.filter(mode=>scoreModes.includes(mode)))]};
+    }
+    const played=scoreModes.filter(mode=>bestFor(mode)>0);
+    return {version:1,played,entries:rankScores(played.map(mode=>({mode,score:bestFor(mode)})))};
+  }
+  function recordScore(mode,score){
+    const card=scoreCard();
+    if(!card.played.includes(mode))card.played.push(mode);
+    card.entries=rankScores([...card.entries,{mode,score}]);
+    s.lyricsScoreCard=card;
+    if(score>bestFor(mode))s[songModes[mode].key]=score;
+    save();
+  }
   const inDisco = () => room === 'library';
   const skin = 'background:linear-gradient(150deg,#302149,#1b1835);border:2px solid #e58acf;padding:16px;color:#fff1fe;text-align:center;box-shadow:inset 0 0 18px #e58acf33';
   const heading = '<small style="color:#96e7ec">LET’S GO OUTSIDE · DISCO TOILETS</small><h2 style="font-family:monospace;color:#ffd0ef;margin-top:8px">GET THE LYRICS UP</h2>';
   function render(body) { show('<section style="' + skin + '">' + heading + body + '</section>'); }
+  const scoreLine='display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:8px;text-align:left;padding:10px 7px;border-bottom:1px solid #e58acf44;overflow-wrap:anywhere';
+  function highScores(tab='top'){
+    if(!inDisco() || (round&&!round.ended))return;
+    const card=scoreCard();
+    const songs=tab==='songs';
+    const perfect=scoreModes.filter(mode=>bestFor(mode)===maxFor(mode)).length;
+    const tabs='<div class="actions" style="justify-content:center;margin:12px 0"><button aria-pressed="'+(!songs)+'" style="background:'+(!songs?'#623963':'#30283e')+'" onclick="LyricsQuiz.highScores()">Top 10</button><button aria-pressed="'+songs+'" style="background:'+(songs?'#623963':'#30283e')+'" onclick="LyricsQuiz.highScores(\'songs\')">Personal bests</button></div>';
+    const rows=songs?scoreModes.map(mode=>{
+      const best=bestFor(mode),max=maxFor(mode),played=card.played.includes(mode)||best>0;
+      return '<div style="'+scoreLine+'"><div><strong>'+songModes[mode].artist+'</strong><br><small style="color:'+(best===max?'#a7fac4':'#b9c9c9')+'">'+(best===max?'✓ 100% complete':played?Math.round(best/max*100)+'% correct':'Not played yet')+'</small></div><strong style="color:#96e7ec;white-space:nowrap">'+(played?best+' / '+max:'— / '+max)+'</strong></div>';
+    }).join(''):card.entries.map((entry,i)=>'<div style="'+scoreLine+'"><div><strong style="color:#ffd0ef">#'+(i+1)+'</strong> '+songModes[entry.mode].artist+'<br><small>'+(entry.score===maxFor(entry.mode)?'✓ Perfect round':Math.round(entry.score/maxFor(entry.mode)*100)+'% correct')+'</small></div><strong style="color:#96e7ec;white-space:nowrap">'+entry.score+' / '+maxFor(entry.mode)+'</strong></div>').join('');
+    render('<h3 style="color:#ffd0ef;margin:10px 0">HIGH SCORES</h3><p style="color:#a7fac4;font-weight:bold">'+perfect+' / '+scoreModes.length+' songs perfected</p>'+tabs+(songs?'<p class="muted">Your best score for each song.</p>':'<p class="muted">Your 10 highest-scoring rounds, ranked by points.</p>')+'<div style="border-top:1px solid #e58acf44">'+(rows||'<p class="muted">No scores yet. Play a round to get on the board!</p>')+'</div><div class="actions" style="margin-top:14px"><button onclick="LyricsQuiz.start()" style="background:#623963">Play</button><button onclick="LyricsQuiz.invite()">Back</button></div>');
+  }
   function invite() {
     if (!inDisco()) return;
     round = null;
-    render('<p>Can you remember the missing lyric?</p><p class="muted">One song per round · No time limit</p><button style="background:#623963;width:100%" onclick="LyricsQuiz.start()">Play</button>');
+    render('<p>Can you remember the missing lyric?</p><p class="muted">One song per round · No time limit</p><button style="background:#623963;width:100%" onclick="LyricsQuiz.start()">Play</button><button style="width:100%;margin-top:8px" onclick="LyricsQuiz.highScores()">View High Scores</button>');
   }
   function start() {
     if (!inDisco()) return;
@@ -293,9 +327,9 @@
     if (round.index<round.questions.length) { round.result=null; question(); return; }
     round.ended=true;
     const hyphen=round.mode==='hyphen';
-    if (round.score>bestFor(round.mode)) { s[songModes[round.mode].key]=round.score; save(); }
+    recordScore(round.mode,round.score);
     const celebration=hyphen?'<canvas id="hyphenForest" width="320" height="180" role="img" aria-label="Bianca crowd surfing above a dancing crowd in a forest lit with fairy lights" style="width:100%;height:auto;aspect-ratio:16/9;image-rendering:pixelated;border:2px solid #e6c881;box-shadow:none;border-radius:0;background:#151d2f"></canvas><p style="color:#fce1a3;font-weight:bold">Congrats! Battering ram crowd surf unlocked</p>':'';
-    render(celebration+'<p style="font-size:30px;color:#96e7ec;font-weight:bold">'+round.score+' / '+round.questions.reduce((sum,q)=>sum+(q.points||100),0)+'</p><p>'+round.correct+' correct out of '+round.questions.length+'</p><p>Personal best: '+bestFor(round.mode)+'</p><div class="actions"><button onclick="LyricsQuiz.start()">Play again</button><button onclick="closeModal()">Back to disco</button></div>');
+    render(celebration+'<p style="font-size:30px;color:#96e7ec;font-weight:bold">'+round.score+' / '+round.questions.reduce((sum,q)=>sum+(q.points||100),0)+'</p><p>'+round.correct+' correct out of '+round.questions.length+'</p><p>Personal best: '+bestFor(round.mode)+'</p>'+(round.score===maxFor(round.mode)?'<p style="color:#a7fac4;font-weight:bold">✓ 100% complete</p>':'')+'<div class="actions"><button onclick="LyricsQuiz.start()">Play again</button><button onclick="LyricsQuiz.highScores()">View High Scores</button><button onclick="closeModal()">Back to disco</button></div>');
     if(hyphen) forestCelebration();
   }
   // A tiny original pixel-art forest concert cutscene, using the existing Bianca sprite.
@@ -361,7 +395,7 @@
     }
     requestAnimationFrame(draw);
   }
-  window.LyricsQuiz={invite,start,submit:value=>answer(value),skip:()=>answer('',true),next};
+  window.LyricsQuiz={invite,start,highScores,submit:value=>answer(value),skip:()=>answer('',true),next};
   // The illustrated interior shares this array with its movement and hit-test logic.
   const spot=rooms.library.spots.find(p=>p[2]==='Dance floor');
   if (spot) { spot[2]='Get the Lyrics Up'; spot[3]=invite; }

@@ -8,8 +8,8 @@ const answers={'metatarsal':'broke a','bouncer':'dance by','parcel':'passing the
 function forceRound(mode){context.s.lyricsRotation={version:2,day:'2026-12-25',regularCatalog:['lynks','hyphen','sleepToken','electricCallboy','arcaneRoots','nickelback','systemOfADown','architects','einsturzendeNeubauten'],regularQueue:mode==='tool'?[]:[mode],position:1,bonusAt:mode==='tool'?1:4,last:null,lastRegular:null};context.Math.random=()=>0.9;q.start()}
 function randomRound(roll){forceRound(roll<0.2?'tool':roll<0.6?'hyphen':'lynks')}
 function regular(n,artist,skip=false){const found=new Set();for(let i=0;i<n;i++){assert.match(html,new RegExp('QUESTION '+(i+1)+' / '+n));assert.ok(html.includes(artist));const a=Object.keys(answers).find(k=>html.includes(answers[k]));assert.ok(a&&!found.has(a));found.add(a);if(skip)q.skip();else{q.submit(' '+a.toUpperCase()+'! ');assert.match(html,/Correct!/);q.submit(a)}q.next()}return found}
-assert.equal(spot[2],'Get the Lyrics Up');spot[3]();assert.match(html,/One song per round/);assert.doesNotMatch(html,/Lynks|Hyphen|Tool|randomly/i);
-randomRound(0.9);assert.equal(regular(5,'Lynks — Silly Boy').size,5);assert.match(html,/500 \/ 500/);assert.equal(context.s.lyricsLynksSoloBest,500);assert.doesNotMatch(html,/hyphenForest/);assert.equal(saves,2);q.next();assert.equal(saves,2);
+assert.equal(spot[2],'Get the Lyrics Up');spot[3]();assert.match(html,/One song per round/);assert.match(html,/View High Scores/);q.highScores();assert.match(html,/No scores yet/);assert.equal(saves,0);q.highScores('songs');assert.match(html,/0 \/ 10 songs perfected/);assert.equal((html.match(/Not played yet/g)||[]).length,10);q.invite();assert.doesNotMatch(html,/Lynks|Hyphen|Tool|randomly/i);
+randomRound(0.9);assert.equal(regular(5,'Lynks — Silly Boy').size,5);assert.match(html,/500 \/ 500/);assert.equal(context.s.lyricsLynksSoloBest,500);assert.doesNotMatch(html,/hyphenForest/);assert.equal(saves,2);assert.equal(context.s.lyricsScoreCard.entries.length,1);assert.match(html,/100% complete/);q.next();assert.equal(saves,2);assert.equal(context.s.lyricsScoreCard.entries.length,1);q.highScores();assert.match(html,/#1<\/strong> Lynks — Silly Boy/);assert.match(html,/1 \/ 10 songs perfected/);
 randomRound(0.6);q.submit('wrong');assert.match(html,/Not quite/);q.next();q.skip();assert.match(html,/Skipped/);q.next();for(let i=0;i<3;i++){q.skip();q.next()}assert.match(html,/0 \/ 500/);
 context.room='pub';q.start();assert.match(html,/0 \/ 500/);context.room='library';
 randomRound(0.2);assert.deepEqual([...regular(4,'Hyphen — I SAID WHAT I SAID')].sort(),['dead','ex','ipad','ugh']);assert.match(html,/hyphenForest/);assert.match(html,/400 \/ 400/);assert.equal(context.s.lyricsHyphenSoloBest,400);assert.equal(context.s.lyricsLynksSoloBest,500);
@@ -58,3 +58,41 @@ now=new Date('2026-12-25T12:00:00Z');context.s.lyricsRotation={version:2,day:'20
 const remaining=new Set();for(let i=0;i<5;i++){replay.start();const mode=modeFromHtml();if(mode!=='tool')remaining.add(mode)}
 assert.deepEqual([...remaining].sort(),['arcaneRoots','architects','einsturzendeNeubauten','nickelback']);assert.equal(context.s.lyricsRotation.regularCatalog.length,9);
 console.log('PASS: updated catalogue inserts both new songs into an existing daily sequence without discarding unplayed songs.');
+ // Scorecard preserves all old bests, tracks completed rounds once, and does not advance rotation.
+ now=new Date('2026-12-25T12:00:00Z');
+ context.s={lyricsBest:4,lyricsHyphenSoloBest:400,lyricsArchitectsSoloBest:600};
+ replay.invite();const initial=JSON.stringify(context.s);
+ replay.highScores();assert.match(html,/#1<\/strong> Architects — Black Lungs/);
+ assert.match(html,/2 \/ 10 songs perfected/);assert.match(html,/400 \/ 500/);
+ assert.equal(JSON.stringify(context.s),initial);
+ replay.highScores('songs');assert.equal((html.match(/100% complete/g)||[]).length,2);assert.equal((html.match(/Not played yet/g)||[]).length,7);
+ // A zero-point completed song is distinguished from an unplayed one.
+ function scoreRound(mode,correctCount){
+   context.s.lyricsRotation={version:2,day:'2026-12-25',regularCatalog:['lynks','hyphen',...extra.map(s=>s.mode)],regularQueue:mode==='tool'?[]:[mode],position:1,bonusAt:mode==='tool'?1:4,last:null,lastRegular:null};
+   context.Math.random=()=>0.9;replay.start();
+   const song=extra.find(v=>v.mode===mode),count=mode==='tool'?1:mode==='lynks'?5:mode==='hyphen'?4:song.questions.length;
+   for(let i=0;i<count;i++){
+     if(i<correctCount){
+       const ans=mode==='tool'?'LET':song?song.questions.find(([line])=>html.includes(line))[1]:Object.keys(answers).find(k=>html.includes(answers[k]));
+       replay.submit(ans);
+     }else replay.skip();
+     replay.next();
+   }
+ }
+ scoreRound('arcaneRoots',0);assert.equal(context.s.lyricsScoreCard.entries.length,4);
+ replay.highScores('songs');assert.match(html,/Arcane Roots — You Are<\/strong><br><small[^>]*>0% correct/);
+ assert.equal((html.match(/Not played yet/g)||[]).length,6);
+ for(let i=0;i<12;i++)scoreRound('sleepToken',i%6);
+ assert.equal(context.s.lyricsScoreCard.entries.length,10);
+ assert.equal(context.s.lyricsSleepTokenSoloBest,500);
+ assert.equal(context.s.lyricsScoreCard.entries[0].score,600);
+ assert.ok(context.s.lyricsScoreCard.entries.every((e,i,a)=>!i||a[i-1].score>=e.score));
+ const persisted=JSON.stringify(context.s);replay.next();assert.equal(JSON.stringify(context.s),persisted);
+ replay.highScores();assert.equal((html.match(/#[0-9]+<\/strong>/g)||[]).length,10);assert.equal(JSON.stringify(context.s),persisted);
+ replay.highScores('songs');assert.match(html,/3 \/ 10 songs perfected/);assert.equal(JSON.stringify(context.s),persisted);
+ // Reload: persistent scorecard and song bests render, outside the disco scorecard cannot open.
+ context.s=JSON.parse(persisted);context.window={};vm.runInContext(fs.readFileSync(require('node:path').join(__dirname,'../preview/lyrics-quiz.js'),'utf8'),context);
+ const afterReload=context.window.LyricsQuiz;afterReload.invite();afterReload.highScores();assert.match(html,/#1<\/strong> Architects — Black Lungs/);assert.equal((html.match(/#[0-9]+<\/strong>/g)||[]).length,10);
+ afterReload.highScores('songs');assert.match(html,/3 \/ 10 songs perfected/);assert.match(html,/Arcane Roots — You Are<\/strong><br><small[^>]*>0% correct/);
+ context.room='pub';const rendered=html;afterReload.highScores();assert.equal(html,rendered);
+ console.log('PASS: scorecard entry points, historical personal bests, top ten ranking and cap, perfect songs, zero-score tracking, reload, rotation unchanged and room gating.');
