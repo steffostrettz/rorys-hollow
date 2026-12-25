@@ -21,6 +21,38 @@
   const hyphenBank = bank.filter(q=>q.artist?.startsWith('Hyphen —'));
   const lynksBank = bank.filter(q=>!q.artist);
   const songModes = {lynks:{questions:lynksBank,key:'lyricsLynksSoloBest'},hyphen:{questions:hyphenBank,key:'lyricsHyphenSoloBest'},tool:{questions:[grudge],key:'lyricsToolSoloBest'}};
+  const ukDay=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).filter(p=>p.type!=='literal').map(p=>p.value).join('-');
+  const nextRegular=mode=>mode==='lynks'?'hyphen':'lynks';
+  function chooseDailySong(){
+    // The diagnostic preview is intentionally isolated from the daily rotation.
+    if(bonusPreview())return 'tool';
+    const day=ukDay();
+    let cycle=s.lyricsRotation;
+    const validRegular=mode=>mode==='lynks'||mode==='hyphen';
+    const validMode=mode=>Object.hasOwn(songModes,mode);
+    if(!cycle||cycle.day!==day||!validRegular(cycle.nextRegular)||!Array.isArray(cycle.queue)||cycle.queue.length>5||
+       !cycle.queue.every(validMode)||!(cycle.last===null||validMode(cycle.last))||
+       cycle.queue.some((mode,i)=>mode===(i?cycle.queue[i-1]:cycle.last))){
+      cycle={day,nextRegular:Math.random()<0.5?'lynks':'hyphen',queue:[],last:null};
+    }
+    if(!cycle.queue.length){
+      // Four alternating regular rounds and one randomly placed rare bonus.
+      // Exclude the first slot if the last round was Tool, preventing repeats across batches.
+      let mode=cycle.nextRegular;
+      const queue=[];
+      for(let i=0;i<4;i++){queue.push(mode);mode=nextRegular(mode);}
+      const first=cycle.last==='tool'?1:0;
+      const slot=first+Math.floor(Math.random()*(5-first));
+      queue.splice(slot,0,'tool');
+      cycle.queue=queue;
+    }
+    const chosen=cycle.queue.shift();
+    if(validRegular(chosen))cycle.nextRegular=nextRegular(chosen);
+    cycle.last=chosen;
+    s.lyricsRotation=cycle;
+    save(); // Advance on start, so abandoning or reloading cannot repeat the same song.
+    return chosen;
+  }
   const bestFor = mode => {
     const {key,questions}=songModes[mode],max=questions.reduce((sum,q)=>sum+(q.points||100),0);
     const legacy=mode==='lynks'?Math.max(Number.isInteger(s.lyricsBest)&&s.lyricsBest<=5?s.lyricsBest*100:0,Number.isInteger(s.lyricsBestPoints)&&s.lyricsBestPoints<=max?s.lyricsBestPoints:0):mode==='hyphen'&&Number.isInteger(s.lyricsHyphenBest)&&s.lyricsHyphenBest<=max?s.lyricsHyphenBest:0;
@@ -37,7 +69,7 @@
   }
   function start() {
     if (!inDisco()) return;
-    const roll=Math.random(),mode=bonusPreview()||roll<0.2?'tool':roll<0.6?'hyphen':'lynks';
+    const mode=chooseDailySong();
     const questions=songModes[mode].questions.slice();
     for (let i=questions.length-1;i>0;i--) { const j=Math.floor(Math.random()*(i+1)); [questions[i],questions[j]]=[questions[j],questions[i]]; }
     round={mode,regularCount:questions.length,questions,index:0,score:0,correct:0,result:null,ended:false};
