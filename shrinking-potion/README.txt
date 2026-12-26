@@ -1,0 +1,1 @@
+Transparent PNGs. Potion icon 32x32, reward 256x256, use frames 64x64 (120ms each), transformation overlay 96x96 (80ms each). Overlay centered on Bianca; shrink character during frames and swap to worm at end. No quest code included.
