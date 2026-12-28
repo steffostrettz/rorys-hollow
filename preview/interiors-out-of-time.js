@@ -46,7 +46,7 @@ cottage:{floor:[20,145,300,267],blocks:[[20,145,105,200],[220,145,300,205]],spot
 pub:{floor:[15,145,305,267],blocks:[[18,170,85,218],[205,190,285,237]],spots:[[155,150,'Shaz',()=>meet(1)],[115,222,'Board games',()=>show('<h2>Board games</h2><p>Shaz has saved you a seat.</p>')],[286,155,'Unmarked door',()=>enterRoom('library')]]},
 shop:{floor:[18,145,302,267],blocks:[[18,180,95,235],[210,180,295,235]],spots:[[150,150,'Steph',()=>meet(3)],[150,210,'Browse shop',()=>shop()],[285,150,'Time machine',()=>Simple.timeMachine()]]},
 woodland:{floor:[18,145,302,267],blocks:[[18,175,85,230],[225,175,300,230]],spots:[[160,150,'Fish',()=>meet(0)],[278,194,'Miniature dragon',()=>dragonCard()]]},
-record:{floor:[18,145,302,267],blocks:[[20,160,90,225],[220,160,300,225]],spots:[[160,150,'Dr Nick',()=>show('<h2>Dr Nick</h2><p>A quiet place to read and discuss language.</p><button onclick="Hollow.resident(4)">Daily question</button>')],[160,215,'Collection',()=>Simple.collection()]]},
+record:{floor:[18,145,302,267],blocks:[[20,160,90,225],[220,160,300,225]],spots:[[160,150,'Dr Nick',()=>show('<h2>Dr Nick</h2><p>A quiet place to read and discuss language.</p><button onclick="Hollow.resident(4)">Daily question</button>')]]},
 stairs:{floor:[20,140,300,267],blocks:[[20,140,90,205],[230,140,300,205]],spots:[[160,145,'Impossible staircase',()=>show('<h2>Crazy Stairs</h2><p>Which way is up?</p>')],[218,218,'Odd gap',()=>enterRoom('printer')]]},
 printer:{floor:[15,145,305,267],blocks:[[110,145,210,200]],spots:[[160,207,'Printer',()=>Simple.smash()]]},
 library:{floor:[15,145,305,267],blocks:[[15,145,65,230]],spots:[[160,150,'Disco switch',()=>{disco=!disco;toast(disco?'Disco on!':'Disco off')}],[245,220,'Dance floor',()=>toast('Let’s go outside!')]]},
