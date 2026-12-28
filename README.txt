@@ -1,0 +1,2 @@
+Out of Time artwork pack
+Header and buttons: cropped from approved concept. Soil tiles: 48x48 texture samples; test seams before use. Wall decorations and alcove/worm references are opaque crops, not transparent overlays. Existing transparent directional worm and jetpack frames and ancient key are included unchanged; render larger in game. The footer contains static buttons and is reference only. Keep existing collision grid and timer; do not use the concept as the collision map.
