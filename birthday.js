@@ -291,7 +291,7 @@ function drawScene(){
  scene.sort((a,b)=>a.y-b.y).forEach(o=>o.draw());if(lynksShow)drawLynks();ctx.restore();
 }
 const near=()=>active()&&!room&&Math.hypot(ax-center[0],ay-center[1])<47;
-const greetings=['Fish','Shaz','Sarah','Steph','Dr Nick','Science Melon','Bianca’s Mum','Rory'].map(name=>[name,'Happy birthday!']);
+const greetings=['Fish','Shaz','Sarah','Steph','Dr Nick','Science Melon','Bianca’s Mum','Rory'].map(name=>[name,name==='Bianca’s Mum'?'Happy birthday darling! Vienetta is in the freezer ready to go.':'Happy birthday!']);
 function greet(name){
  if(!active()||room)return;
  const messages=greetings.filter(([guestName])=>!name||guestName===name).map(([guestName,message])=>{
