@@ -15,7 +15,8 @@ const center=[358,275], guests=[
  {name:'Steph',x:394,y:309,h:30,color:'#9a7bca'},
  {name:'Dr Nick',x:410,y:291,h:33,color:'#e4bf70'},
  {name:'Science Melon',x:401,y:266,h:29,color:'#d68baf'},
- {name:'Bianca’s Mum',x:358,y:266,h:38,color:'#e6a5d9'}
+ {name:'Bianca’s Mum',x:358,y:266,h:38,color:'#e6a5d9'},
+ {name:'Dragon',x:384,y:315,h:20,color:'#b880e3'}
 ];
 const palette=['#e3a5ba','#f0bf76','#9e93d4','#8fc3c1','#e5d5be'];
 const rect=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
@@ -254,7 +255,10 @@ function mumSprite(x,y){
  actorShadow(x,y,7);ctx.imageSmoothingEnabled=false;
  ctx.drawImage(mumArt,Math.round(x-7),Math.round(y-49),14,49);return true;
 }
+const birthdayDragon=new Image();birthdayDragon.src='cartoon-dragon.gif';
 function guest(g){
+ if(g.name==='Dragon'){danceActor(g.x,g.y,3.7,'cat',()=>{if(!birthdayDragon.complete||!birthdayDragon.naturalWidth)return;const h=30,w=Math.round(h*birthdayDragon.naturalWidth/birthdayDragon.naturalHeight);ctx.imageSmoothingEnabled=false;actorShadow(g.x,g.y,w*.4);ctx.drawImage(birthdayDragon,Math.round(g.x-w/2),g.y-h,w,h);hat(g.x,g.y-h,g.color,.65);});return;}
+
  const index=guests.indexOf(g),melon=g.name==='Science Melon',n=g.name==='Dr Nick'?'Dr-Nick':g.name;
  danceActor(g.x,g.y,index*.83,melon?'melon':'human',dancing=>{
   ctx.save();ctx.translate(g.x,g.y);const scale=g.name==='Bianca’s Mum'?1.2:1.6;ctx.scale(scale,scale);ctx.translate(-g.x,-g.y);
@@ -291,12 +295,12 @@ function drawScene(){
  scene.sort((a,b)=>a.y-b.y).forEach(o=>o.draw());if(lynksShow)drawLynks();ctx.restore();
 }
 const near=()=>active()&&!room&&Math.hypot(ax-center[0],ay-center[1])<47;
-const greetings=['Fish','Shaz','Sarah','Steph','Dr Nick','Science Melon','Bianca’s Mum','Rory'].map(name=>[name,name==='Bianca’s Mum'?'Happy birthday darling! Vienetta is in the freezer ready to go.':'Happy birthday!']);
+const greetings=['Fish','Shaz','Sarah','Steph','Dr Nick','Science Melon','Bianca’s Mum','Rory','Dragon'].map(name=>[name,name==='Bianca’s Mum'?'Happy birthday darling! Vienetta is in the freezer ready to go.':'Happy birthday!']);
 function greet(name){
  if(!active()||room)return;
  const messages=greetings.filter(([guestName])=>!name||guestName===name).map(([guestName,message])=>{
   const key=guestName==='Dr Nick'?'Dr-Nick':guestName==='Science Melon'?'Science-Melon':guestName;
-  const im=guestName==='Bianca’s Mum'?mumArt:guestName==='Rory'?partyRory:readySprite(key);
+  const im=guestName==='Bianca’s Mum'?mumArt:guestName==='Rory'?partyRory:guestName==='Dragon'?birthdayDragon:readySprite(key);
   const src=im?.src||'';
   return '<div class="melon-dialogue" style="display:flex;align-items:center;gap:16px;padding:12px 0"><img alt="'+guestName+'" src="'+src+'" style="width:100px;height:175px;object-fit:contain;image-rendering:crisp-edges;image-rendering:pixelated;flex:none"><div class="melon-speech"><strong>'+guestName+'</strong><p>'+message+'</p></div></div>';
  }).join('');
