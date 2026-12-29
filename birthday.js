@@ -255,24 +255,20 @@ function mumSprite(x,y){
  actorShadow(x,y,7);ctx.imageSmoothingEnabled=false;
  ctx.drawImage(mumArt,Math.round(x-7),Math.round(y-49),14,49);return true;
 }
-const birthdayDragon=new Image();birthdayDragon.src='cartoon-dragon.gif';
-// Birthday-only transparent pixel assets, derived from approved resident artwork.
-const pixelCache=new WeakMap();
-function partyPixel(im,h){
- if(!im||!im.complete||!im.naturalWidth)return null;
- let variants=pixelCache.get(im);if(!variants){variants=new Map();pixelCache.set(im,variants);}
- if(variants.has(h))return variants.get(h);
- const cv=document.createElement('canvas');cv.height=h;cv.width=Math.max(1,Math.round(h*im.naturalWidth/im.naturalHeight));
- const p=cv.getContext('2d',{willReadFrequently:true});p.imageSmoothingEnabled=false;p.drawImage(im,0,0,cv.width,h);
- const d=p.getImageData(0,0,cv.width,h),a=d.data;
- for(let i=0;i<a.length;i+=4){if(a[i+3]<128){a[i]=a[i+1]=a[i+2]=a[i+3]=0;continue;}a[i+3]=255;for(let j=0;j<3;j++)a[i+j]=Math.min(255,Math.round(a[i+j]/17)*17);}
- p.putImageData(d,0,0);variants.set(h,cv);return cv;
+const birthdayAssets={};
+for(const name of ['Bianca','Fish','Shaz','Sarah','Steph','Dr Nick','Science Melon','Bianca’s Mum','Rory','Dragon']){
+ const key=({'Dr Nick':'Dr-Nick','Science Melon':'Science-Melon','Bianca’s Mum':'Mum'})[name]||name;
+ const im=new Image();im.src='birthday-'+key+(name==='Dragon'?'.gif':'.png')+'?v=20261229';birthdayAssets[name]=im;
 }
-function partySource(name){return name==='Bianca’s Mum'?mumArt:name==='Rory'?partyRory:name==='Dragon'?birthdayDragon:readySprite(name==='Dr Nick'?'Dr-Nick':name==='Science Melon'?'Science-Melon':name);}
+function partySource(name){
+ const im=birthdayAssets[name];if(im?.complete&&im.naturalWidth)return im;
+ return name==='Bianca’s Mum'?mumArt:name==='Rory'?partyRory:name==='Dragon'?null:readySprite(name==='Dr Nick'?'Dr-Nick':name==='Science Melon'?'Science-Melon':name);
+}
 function drawPartyPixel(name,x,y,h,dancing=false){
- const im=partyPixel(partySource(name),h);if(!im)return false;
+ const im=partySource(name);if(!im||!im.complete||!im.naturalWidth)return false;
  const bob=dancing?Math.round(Math.abs(Math.sin(artFrame*.25))*2):0;
- ctx.imageSmoothingEnabled=false;actorShadow(x,y,im.width*.45);ctx.drawImage(im,Math.round(x-im.width/2),Math.round(y-h-bob));return true;
+ const w=Math.max(1,Math.round(h*im.naturalWidth/im.naturalHeight));
+ ctx.imageSmoothingEnabled=false;actorShadow(x,y,w*.45);ctx.drawImage(im,Math.round(x-w/2),Math.round(y-h-bob),w,h);return true;
 }
 function guest(g){
  const h=g.name==='Dragon'?30:g.name==='Bianca’s Mum'?59:Math.round(g.h*1.6);
@@ -302,8 +298,7 @@ function greet(name){
  if(!active()||room)return;
  const messages=greetings.filter(([guestName])=>!name||guestName===name).map(([guestName,message])=>{
   const key=guestName==='Dr Nick'?'Dr-Nick':guestName==='Science Melon'?'Science-Melon':guestName;
-  const im=guestName==='Bianca’s Mum'?mumArt:guestName==='Rory'?partyRory:guestName==='Dragon'?birthdayDragon:readySprite(key);
-  const px=partyPixel(im,guestName==='Dragon'?48:guestName==='Rory'?56:88);const src=px?px.toDataURL('image/png'):(im?.src||'');
+  const im=partySource(guestName);const src=im?.src||'';
   return '<div class="melon-dialogue" style="display:flex;align-items:center;gap:16px;padding:12px 0"><img alt="'+guestName+'" src="'+src+'" style="width:100px;height:175px;object-fit:contain;image-rendering:crisp-edges;image-rendering:pixelated;flex:none"><div class="melon-speech"><strong>'+guestName+'</strong><p>'+message+'</p></div></div>';
  }).join('');
  show('<small>29 DECEMBER · BIRTHDAY RESIDENT</small><h2>'+(name||'Happy birthday, Bianca!')+'</h2>'+messages+'<button onclick="closeModal()">Back to the party</button>');
