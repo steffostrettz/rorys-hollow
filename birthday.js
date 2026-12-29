@@ -15,7 +15,7 @@ const center=[358,275], guests=[
  {name:'Steph',x:394,y:309,h:30,color:'#9a7bca'},
  {name:'Dr Nick',x:410,y:291,h:33,color:'#e4bf70'},
  {name:'Science Melon',x:401,y:266,h:29,color:'#d68baf'},
- {name:'Bianca’s Mum',x:358,y:266,h:38,color:'#e6a5d9'},
+ {name:'Heather',x:358,y:266,h:38,color:'#e6a5d9'},
  {name:'Dragon',x:384,y:315,h:20,color:'#b880e3'}
 ];
 const palette=['#e3a5ba','#f0bf76','#9e93d4','#8fc3c1','#e5d5be'];
@@ -256,13 +256,13 @@ function mumSprite(x,y){
  ctx.drawImage(mumArt,Math.round(x-7),Math.round(y-49),14,49);return true;
 }
 const birthdayAssets={};
-for(const name of ['Bianca','Fish','Shaz','Sarah','Steph','Dr Nick','Science Melon','Bianca’s Mum','Rory','Dragon']){
- const key=({'Dr Nick':'Dr-Nick','Science Melon':'Science-Melon','Bianca’s Mum':'Mum'})[name]||name;
+for(const name of ['Bianca','Fish','Shaz','Sarah','Steph','Dr Nick','Science Melon','Heather','Rory','Dragon']){
+ const key=({'Dr Nick':'Dr-Nick','Science Melon':'Science-Melon','Heather':'Mum'})[name]||name;
  const im=new Image();im.src='birthday-'+key+(name==='Dragon'?'.gif':'.png')+'?v=20261229';birthdayAssets[name]=im;
 }
 function partySource(name){
  const im=birthdayAssets[name];if(im?.complete&&im.naturalWidth)return im;
- return name==='Bianca’s Mum'?mumArt:name==='Rory'?partyRory:name==='Dragon'?null:readySprite(name==='Dr Nick'?'Dr-Nick':name==='Science Melon'?'Science-Melon':name);
+ return name==='Heather'?mumArt:name==='Rory'?partyRory:name==='Dragon'?null:readySprite(name==='Dr Nick'?'Dr-Nick':name==='Science Melon'?'Science-Melon':name);
 }
 function drawPartyPixel(name,x,y,h,dancing=false){
  const im=partySource(name);if(!im||!im.complete||!im.naturalWidth)return false;
@@ -271,7 +271,7 @@ function drawPartyPixel(name,x,y,h,dancing=false){
  ctx.imageSmoothingEnabled=false;actorShadow(x,y,w*.45);ctx.drawImage(im,Math.round(x-w/2),Math.round(y-h-bob),w,h);return true;
 }
 function guest(g){
- const h=g.name==='Dragon'?30:g.name==='Bianca’s Mum'?59:Math.round(g.h*1.6);
+ const h=g.name==='Dragon'?30:g.name==='Heather'?59:Math.round(g.h*1.6);
  const dancing=!!lynksShow,hop=dancing?Math.round(Math.max(0,Math.sin(artFrame*.2+guests.indexOf(g)))*5):0;
  if(drawPartyPixel(g.name,g.x,g.y-hop,h,dancing))hat(g.x,g.y-hop-h,g.color,g.name==='Dragon'?.65:1);
 }
@@ -293,7 +293,7 @@ function drawScene(){
  scene.sort((a,b)=>a.y-b.y).forEach(o=>o.draw());if(lynksShow)drawLynks();ctx.restore();
 }
 const near=()=>active()&&!room&&Math.hypot(ax-center[0],ay-center[1])<47;
-const greetings=['Fish','Shaz','Sarah','Steph','Dr Nick','Science Melon','Bianca’s Mum','Rory','Dragon'].map(name=>[name,name==='Bianca’s Mum'?'Happy birthday darling! Vienetta is in the freezer ready to go.':'Happy birthday!']);
+const greetings=['Fish','Shaz','Sarah','Steph','Dr Nick','Science Melon','Heather','Rory','Dragon'].map(name=>[name,name==='Heather'?'Happy birthday darling! Vienetta is in the freezer ready to go.':'Happy birthday!']);
 function greet(name){
  if(!active()||room)return;
  const messages=greetings.filter(([guestName])=>!name||guestName===name).map(([guestName,message])=>{
