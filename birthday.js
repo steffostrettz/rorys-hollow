@@ -257,7 +257,7 @@ function mumSprite(x,y){
 function guest(g){
  const index=guests.indexOf(g),melon=g.name==='Science Melon',n=g.name==='Dr Nick'?'Dr-Nick':g.name;
  danceActor(g.x,g.y,index*.83,melon?'melon':'human',dancing=>{
-  ctx.save();ctx.translate(g.x,g.y);const scale=g.name==='Bianca’s Mum'?1:1.3;ctx.scale(scale,scale);ctx.translate(-g.x,-g.y);
+  ctx.save();ctx.translate(g.x,g.y);const scale=g.name==='Bianca’s Mum'?1.2:1.6;ctx.scale(scale,scale);ctx.translate(-g.x,-g.y);
   const ready=g.name==='Bianca’s Mum'?mumSprite(g.x,g.y):melon?residentSprite(g.name,g.x,g.y):humanSprite(n,g.x,g.y,g.h,dancing);
   if(ready)hat(g.x,g.y-(g.name==='Bianca’s Mum'?49:g.h),g.color);ctx.restore();
  });
@@ -266,7 +266,7 @@ function rory(x,y,player=false){
  const im=partyRory.complete&&partyRory.naturalWidth?partyRory:readySprite('Rory');
  if(!im||!im.complete||!im.naturalWidth)return;
  danceActor(x,y,2.8,'cat',()=>{
-  let h=31,w=h*im.naturalWidth/im.naturalHeight;
+  let h=38,w=h*im.naturalWidth/im.naturalHeight;
   actorShadow(x,y,8);ctx.imageSmoothingEnabled=false;
   ctx.drawImage(im,Math.round(x-w/2),Math.round(y-h),w,h);hat(x,y-h,'#e4bd78',.68);
  });
@@ -276,10 +276,10 @@ function bianca(x,y){
  // This staged position does not affect her actual map coordinates.
  if(lynksShow){x=339;y=278;}
  danceActor(x,y,1.4,'human',dancing=>{
-  ctx.save();ctx.translate(x,y);ctx.scale(1.46,1.46);
+  ctx.save();ctx.translate(x,y);ctx.scale(1.75,1.75);
   if(!dancing||!humanSprite('Bianca',0,0,37,true))person(0,-15);
   ctx.restore();
-  if(Math.hypot(x-center[0],y-center[1])<78)hat(x,y-54,'#f0c477',1.05);
+  if(Math.hypot(x-center[0],y-center[1])<78)hat(x,y-65,'#f0c477',1.05);
  });
 }
 function drawScene(){
@@ -298,14 +298,14 @@ function greet(name){
   const key=guestName==='Dr Nick'?'Dr-Nick':guestName==='Science Melon'?'Science-Melon':guestName;
   const im=guestName==='Bianca’s Mum'?mumArt:guestName==='Rory'?partyRory:readySprite(key);
   const src=im?.src||'';
-  return '<div class="melon-dialogue" style="display:flex;align-items:center;gap:16px;padding:12px 0"><img alt="'+guestName+'" src="'+src+'" style="width:80px;height:140px;object-fit:contain;image-rendering:crisp-edges;image-rendering:pixelated;flex:none"><div class="melon-speech"><strong>'+guestName+'</strong><p>'+message+'</p></div></div>';
+  return '<div class="melon-dialogue" style="display:flex;align-items:center;gap:16px;padding:12px 0"><img alt="'+guestName+'" src="'+src+'" style="width:100px;height:175px;object-fit:contain;image-rendering:crisp-edges;image-rendering:pixelated;flex:none"><div class="melon-speech"><strong>'+guestName+'</strong><p>'+message+'</p></div></div>';
  }).join('');
  show('<small>29 DECEMBER · BIRTHDAY RESIDENT</small><h2>'+(name||'Happy birthday, Bianca!')+'</h2>'+messages+'<button onclick="closeModal()">Back to the party</button>');
 }
 function guestAt(wx,wy){
  const targets=s.roryMode?guests:[...guests,{name:'Rory',x:384,y:281,h:24}];
- return targets.filter(g=>Math.abs(wx-g.x)<=18&&wy>=g.y-g.h*1.3-10&&wy<=g.y+2)
-  .sort((a,b)=>Math.hypot(wx-a.x,wy-(a.y-a.h*.65))-Math.hypot(wx-b.x,wy-(b.y-b.h*.65)))[0];
+ return targets.filter(g=>Math.abs(wx-g.x)<=22&&wy>=g.y-g.h*1.6-12&&wy<=g.y+2)
+  .sort((a,b)=>Math.hypot(wx-a.x,wy-(a.y-a.h*.8))-Math.hypot(wx-b.x,wy-(b.y-b.h*.8)))[0];
 }
 const oldClick=C.onclick,oldInteract=$('interact').onclick;
 C.onclick=e=>{
