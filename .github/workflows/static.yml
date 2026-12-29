@@ -79,8 +79,17 @@ jobs:
           d.rectangle((19,16,22,18),fill='#5095d0')
           d.rectangle((15,20,16,21),fill='#ad7882')
           for size in (192,512):
-              for folder in ('site/dev', 'site'):
-                  im.resize((size,size),Image.Resampling.NEAREST).save(f'{folder}/app-icon-{size}.png')
+              im.resize((size,size),Image.Resampling.NEAREST).save(f'site/dev/app-icon-{size}.png')
+          sprite = Image.open('site/rory-idle.gif').convert('RGBA')
+          bounds = sprite.getbbox()
+          if bounds:
+              sprite = sprite.crop(bounds)
+          for size in (192,512):
+              cover = Image.new('RGBA',(size,size),'#242b40')
+              cat = sprite.copy()
+              cat.thumbnail((int(size*.88),int(size*.88)),Image.Resampling.NEAREST)
+              cover.alpha_composite(cat,((size-cat.width)//2,(size-cat.height)//2))
+              cover.convert('RGB').save(f'site/app-icon-{size}.png')
           PY
 
       - name: Configure Pages
