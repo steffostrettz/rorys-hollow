@@ -294,8 +294,13 @@ const near=()=>active()&&!room&&Math.hypot(ax-center[0],ay-center[1])<47;
 const greetings=['Fish','Shaz','Sarah','Steph','Dr Nick','Science Melon','Bianca’s Mum','Rory'].map(name=>[name,'Happy birthday!']);
 function greet(name){
  if(!active()||room)return;
- const messages=greetings.filter(([guestName])=>!name||guestName===name).map(([guestName,message])=>'<p><b>'+guestName+':</b> '+message+'</p>').join('');
- show('<small>29 DECEMBER · TOWN SQUARE</small><h2>Happy birthday, Bianca!</h2>' +messages+'<button onclick="closeModal()">Back to the party</button>');
+ const messages=greetings.filter(([guestName])=>!name||guestName===name).map(([guestName,message])=>{
+  const key=guestName==='Dr Nick'?'Dr-Nick':guestName==='Science Melon'?'Science-Melon':guestName;
+  const im=guestName==='Bianca’s Mum'?mumArt:guestName==='Rory'?partyRory:readySprite(key);
+  const src=im?.src||'';
+  return '<div class="melon-dialogue" style="display:flex;align-items:center;gap:16px;padding:12px 0"><img alt="'+guestName+'" src="'+src+'" style="width:84px;height:120px;object-fit:contain;image-rendering:pixelated;flex:none"><div class="melon-speech"><strong>'+guestName+'</strong><p>'+message+'</p></div></div>';
+ }).join('');
+ show('<small>29 DECEMBER · BIRTHDAY RESIDENT</small><h2>'+(name||'Happy birthday, Bianca!')+'</h2>'+messages+'<button onclick="closeModal()">Back to the party</button>');
 }
 function guestAt(wx,wy){
  const targets=s.roryMode?guests:[...guests,{name:'Rory',x:384,y:281,h:24}];
