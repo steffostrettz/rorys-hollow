@@ -14,7 +14,8 @@ const center=[358,275], guests=[
  {name:'Sarah',x:322,y:309,h:33,color:'#6faec8'},
  {name:'Steph',x:394,y:309,h:30,color:'#9a7bca'},
  {name:'Dr Nick',x:410,y:291,h:33,color:'#e4bf70'},
- {name:'Science Melon',x:394,y:266,h:29,color:'#d68baf'}
+ {name:'Science Melon',x:401,y:266,h:29,color:'#d68baf'},
+ {name:'Bianca’s Mum',x:358,y:259,h:32,color:'#e6a5d9'}
 ];
 const palette=['#e3a5ba','#f0bf76','#9e93d4','#8fc3c1','#e5d5be'];
 const rect=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
@@ -247,18 +248,27 @@ function danceActor(x,y,phase,kind,draw){
  draw(true);
  ctx.restore();
 }
+function mumSprite(x,y){
+ ctx.save();ctx.translate(x,y);
+ rect(-7,-15,14,10,'#24232c');rect(-6,-5,5,5,'#25232a');rect(1,-5,5,5,'#25232a');
+ rect(-9,-24,18,12,'#e4cf9e');rect(-7,-29,14,17,'#f0d9aa');rect(-7,-26,14,12,'#eab49b');
+ rect(-9,-27,18,3,'#25232a');rect(-8,-24,3,8,'#e4cf9e');rect(5,-24,3,8,'#e4cf9e');
+ rect(-4,-22,2,2,'#52646a');rect(2,-22,2,2,'#52646a');rect(-1,-17,3,2,'#994e50');
+ rect(-9,-13,18,9,'#292832');rect(-10,-12,3,7,'#292832');rect(7,-12,3,7,'#292832');ctx.restore();return true;
+}
 function guest(g){
  const index=guests.indexOf(g),melon=g.name==='Science Melon',n=g.name==='Dr Nick'?'Dr-Nick':g.name;
  danceActor(g.x,g.y,index*.83,melon?'melon':'human',dancing=>{
-  const ready=melon?residentSprite(g.name,g.x,g.y):humanSprite(n,g.x,g.y,g.h,dancing);
-  if(ready)hat(g.x,g.y-g.h,g.color);
+  ctx.save();ctx.translate(g.x,g.y);ctx.scale(1.3,1.3);ctx.translate(-g.x,-g.y);
+  const ready=g.name==='Bianca’s Mum'?mumSprite(g.x,g.y):melon?residentSprite(g.name,g.x,g.y):humanSprite(n,g.x,g.y,g.h,dancing);
+  if(ready)hat(g.x,g.y-g.h,g.color);ctx.restore();
  });
 }
 function rory(x,y,player=false){
  const im=partyRory.complete&&partyRory.naturalWidth?partyRory:readySprite('Rory');
  if(!im||!im.complete||!im.naturalWidth)return;
  danceActor(x,y,2.8,'cat',()=>{
-  let h=24,w=h*im.naturalWidth/im.naturalHeight;
+  let h=31,w=h*im.naturalWidth/im.naturalHeight;
   actorShadow(x,y,8);ctx.imageSmoothingEnabled=false;
   ctx.drawImage(im,Math.round(x-w/2),Math.round(y-h),w,h);hat(x,y-h,'#e4bd78',.68);
  });
@@ -268,10 +278,10 @@ function bianca(x,y){
  // This staged position does not affect her actual map coordinates.
  if(lynksShow){x=339;y=278;}
  danceActor(x,y,1.4,'human',dancing=>{
-  ctx.save();ctx.translate(x,y);ctx.scale(1.125,1.125);
+  ctx.save();ctx.translate(x,y);ctx.scale(1.46,1.46);
   if(!dancing||!humanSprite('Bianca',0,0,37,true))person(0,-15);
   ctx.restore();
-  if(Math.hypot(x-center[0],y-center[1])<78)hat(x,y-42,'#f0c477',1.05);
+  if(Math.hypot(x-center[0],y-center[1])<78)hat(x,y-54,'#f0c477',1.05);
  });
 }
 function drawScene(){
@@ -283,7 +293,7 @@ function drawScene(){
  scene.sort((a,b)=>a.y-b.y).forEach(o=>o.draw());if(lynksShow)drawLynks();ctx.restore();
 }
 const near=()=>active()&&!room&&Math.hypot(ax-center[0],ay-center[1])<47;
-const greetings=['Fish','Shaz','Sarah','Steph','Dr Nick','Science Melon','Rory'].map(name=>[name,'Happy birthday!']);
+const greetings=['Fish','Shaz','Sarah','Steph','Dr Nick','Science Melon','Bianca’s Mum','Rory'].map(name=>[name,'Happy birthday!']);
 function greet(name){
  if(!active()||room)return;
  const messages=greetings.filter(([guestName])=>!name||guestName===name).map(([guestName,message])=>'<p><b>'+guestName+':</b> '+message+'</p>').join('');
@@ -291,8 +301,8 @@ function greet(name){
 }
 function guestAt(wx,wy){
  const targets=s.roryMode?guests:[...guests,{name:'Rory',x:384,y:281,h:24}];
- return targets.filter(g=>Math.abs(wx-g.x)<=14&&wy>=g.y-g.h-8&&wy<=g.y+2)
-  .sort((a,b)=>Math.hypot(wx-a.x,wy-(a.y-a.h/2))-Math.hypot(wx-b.x,wy-(b.y-b.h/2)))[0];
+ return targets.filter(g=>Math.abs(wx-g.x)<=18&&wy>=g.y-g.h*1.3-10&&wy<=g.y+2)
+  .sort((a,b)=>Math.hypot(wx-a.x,wy-(a.y-a.h*.65))-Math.hypot(wx-b.x,wy-(b.y-b.h*.65)))[0];
 }
 const oldClick=C.onclick,oldInteract=$('interact').onclick;
 C.onclick=e=>{
