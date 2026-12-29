@@ -41,6 +41,27 @@ jobs:
           rsync -a --exclude='.git' --exclude='.github' development/ site/dev/
           touch site/.nojekyll
 
+      - name: Stamp development release and cache-bust scripts
+        run: |
+          export HOLLOW_RELEASE="$(git -C development rev-parse HEAD)"
+          python3 - <<'PY'
+          import json, os, re
+          from pathlib import Path
+          root = Path('site/dev')
+          version = os.environ['HOLLOW_RELEASE']
+          (root / 'version.json').write_text(json.dumps({'version': version}))
+          page = root / 'index.html'
+          html = page.read_text()
+          html = html.replace('</head>', '<meta name="hollow-release" content="' + version + '"></head>', 1)
+          def stamp(match):
+              url = match.group(1)
+              if url.startswith(('http:', 'https:', '//', 'data:')):
+                  return match.group(0)
+              return '<script src="' + url.split('?')[0] + '?release=' + version + '"'
+          html = re.sub(r'<script src="([^"]+)"', stamp, html)
+          page.write_text(html)
+          PY
+
       - name: Configure Pages
         uses: actions/configure-pages@v5
 
