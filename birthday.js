@@ -283,7 +283,7 @@ function rory(x,y,player=false){
 function bianca(x,y){
  if(lynksShow){x=339;y=278;}
  const hop=lynksShow?Math.round(Math.max(0,Math.sin(artFrame*.2+1.4))*5):0;
- if(drawPartyPixel('Bianca',x,y-hop,65,!!lynksShow)&&Math.hypot(x-center[0],y-center[1])<78)hat(x,y-hop-65,'#f0c477',1.05);
+ if(drawPartyPixel('Bianca',x,y-hop,58,!!lynksShow)&&Math.hypot(x-center[0],y-center[1])<78)hat(x,y-hop-58,'#f0c477',1.05);
 }
 function drawScene(){
  ctx.save();decorations();
