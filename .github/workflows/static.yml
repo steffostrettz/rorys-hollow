@@ -44,22 +44,22 @@ jobs:
       - name: Stamp development release and cache-bust scripts
         run: |
           export HOLLOW_RELEASE="$(git -C development rev-parse HEAD)"
+          export LIVE_RELEASE="$(git -C live rev-parse HEAD)"
           python3 - <<'PY'
           import json, os, re
           from pathlib import Path
-          root = Path('site/dev')
-          version = os.environ['HOLLOW_RELEASE']
-          (root / 'version.json').write_text(json.dumps({'version': version}))
-          page = root / 'index.html'
-          html = page.read_text()
-          html = html.replace('</head>', '<meta name="hollow-release" content="' + version + '"></head>', 1)
-          def stamp(match):
-              url = match.group(1)
-              if url.startswith(('http:', 'https:', '//', 'data:')):
-                  return match.group(0)
-              return '<script src="' + url.split('?')[0] + '?release=' + version + '"'
-          html = re.sub(r'<script src="([^"]+)"', stamp, html)
-          page.write_text(html)
+          for root, version in [(Path('site/dev'), os.environ['HOLLOW_RELEASE']), (Path('site'), os.environ['LIVE_RELEASE'])]:
+              (root / 'version.json').write_text(json.dumps({'version': version}))
+              page = root / 'index.html'
+              html = page.read_text()
+              html = html.replace('</head>', '<meta name="hollow-release" content="' + version + '"></head>', 1)
+              def stamp(match):
+                  url = match.group(1)
+                  if url.startswith(('http:', 'https:', '//', 'data:')):
+                      return match.group(0)
+                  return '<script src="' + url.split('?')[0] + '?release=' + version + '"'
+              html = re.sub(r'<script src="([^"]+)"', stamp, html)
+              page.write_text(html)
           PY
 
       - name: Generate development app icons
@@ -79,7 +79,8 @@ jobs:
           d.rectangle((19,16,22,18),fill='#5095d0')
           d.rectangle((15,20,16,21),fill='#ad7882')
           for size in (192,512):
-              im.resize((size,size),Image.Resampling.NEAREST).save(f'site/dev/app-icon-{size}.png')
+              for folder in ('site/dev', 'site'):
+                  im.resize((size,size),Image.Resampling.NEAREST).save(f'{folder}/app-icon-{size}.png')
           PY
 
       - name: Configure Pages
