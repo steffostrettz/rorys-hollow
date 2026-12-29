@@ -256,35 +256,37 @@ function mumSprite(x,y){
  ctx.drawImage(mumArt,Math.round(x-7),Math.round(y-49),14,49);return true;
 }
 const birthdayDragon=new Image();birthdayDragon.src='cartoon-dragon.gif';
+// Birthday-only transparent pixel assets, derived from approved resident artwork.
+const pixelCache=new WeakMap();
+function partyPixel(im,h){
+ if(!im||!im.complete||!im.naturalWidth)return null;
+ let variants=pixelCache.get(im);if(!variants){variants=new Map();pixelCache.set(im,variants);}
+ if(variants.has(h))return variants.get(h);
+ const cv=document.createElement('canvas');cv.height=h;cv.width=Math.max(1,Math.round(h*im.naturalWidth/im.naturalHeight));
+ const p=cv.getContext('2d',{willReadFrequently:true});p.imageSmoothingEnabled=false;p.drawImage(im,0,0,cv.width,h);
+ const d=p.getImageData(0,0,cv.width,h),a=d.data;
+ for(let i=0;i<a.length;i+=4){if(a[i+3]<128){a[i]=a[i+1]=a[i+2]=a[i+3]=0;continue;}a[i+3]=255;for(let j=0;j<3;j++)a[i+j]=Math.min(255,Math.round(a[i+j]/17)*17);}
+ p.putImageData(d,0,0);variants.set(h,cv);return cv;
+}
+function partySource(name){return name==='Bianca’s Mum'?mumArt:name==='Rory'?partyRory:name==='Dragon'?birthdayDragon:readySprite(name==='Dr Nick'?'Dr-Nick':name==='Science Melon'?'Science-Melon':name);}
+function drawPartyPixel(name,x,y,h,dancing=false){
+ const im=partyPixel(partySource(name),h);if(!im)return false;
+ const bob=dancing?Math.round(Math.abs(Math.sin(artFrame*.25))*2):0;
+ ctx.imageSmoothingEnabled=false;actorShadow(x,y,im.width*.45);ctx.drawImage(im,Math.round(x-im.width/2),Math.round(y-h-bob));return true;
+}
 function guest(g){
- if(g.name==='Dragon'){danceActor(g.x,g.y,3.7,'cat',()=>{if(!birthdayDragon.complete||!birthdayDragon.naturalWidth)return;const h=30,w=Math.round(h*birthdayDragon.naturalWidth/birthdayDragon.naturalHeight);ctx.imageSmoothingEnabled=false;actorShadow(g.x,g.y,w*.4);ctx.drawImage(birthdayDragon,Math.round(g.x-w/2),g.y-h,w,h);hat(g.x,g.y-h,g.color,.65);});return;}
-
- const index=guests.indexOf(g),melon=g.name==='Science Melon',n=g.name==='Dr Nick'?'Dr-Nick':g.name;
- danceActor(g.x,g.y,index*.83,melon?'melon':'human',dancing=>{
-  ctx.save();ctx.translate(g.x,g.y);const scale=g.name==='Bianca’s Mum'?1.2:1.6;ctx.scale(scale,scale);ctx.translate(-g.x,-g.y);
-  const ready=g.name==='Bianca’s Mum'?mumSprite(g.x,g.y):melon?residentSprite(g.name,g.x,g.y):humanSprite(n,g.x,g.y,g.h,dancing);
-  if(ready)hat(g.x,g.y-(g.name==='Bianca’s Mum'?49:g.h),g.color);ctx.restore();
- });
+ const h=g.name==='Dragon'?30:g.name==='Bianca’s Mum'?59:Math.round(g.h*1.6);
+ const dancing=!!lynksShow,hop=dancing?Math.round(Math.max(0,Math.sin(artFrame*.2+guests.indexOf(g)))*5):0;
+ if(drawPartyPixel(g.name,g.x,g.y-hop,h,dancing))hat(g.x,g.y-hop-h,g.color,g.name==='Dragon'?.65:1);
 }
 function rory(x,y,player=false){
- const im=partyRory.complete&&partyRory.naturalWidth?partyRory:readySprite('Rory');
- if(!im||!im.complete||!im.naturalWidth)return;
- danceActor(x,y,2.8,'cat',()=>{
-  let h=38,w=h*im.naturalWidth/im.naturalHeight;
-  actorShadow(x,y,8);ctx.imageSmoothingEnabled=false;
-  ctx.drawImage(im,Math.round(x-w/2),Math.round(y-h),w,h);hat(x,y-h,'#e4bd78',.68);
- });
+ const hop=lynksShow?Math.round(Math.max(0,Math.sin(artFrame*.2+2.8))*4):0;
+ if(drawPartyPixel('Rory',x,y-hop,38,!!lynksShow))hat(x,y-hop-38,'#e4bd78',.68);
 }
 function bianca(x,y){
- // Give Bianca room beside the cake so the surprise performer doesn't hide her.
- // This staged position does not affect her actual map coordinates.
  if(lynksShow){x=339;y=278;}
- danceActor(x,y,1.4,'human',dancing=>{
-  ctx.save();ctx.translate(x,y);ctx.scale(1.75,1.75);
-  if(!dancing||!humanSprite('Bianca',0,0,37,true))person(0,-15);
-  ctx.restore();
-  if(Math.hypot(x-center[0],y-center[1])<78)hat(x,y-65,'#f0c477',1.05);
- });
+ const hop=lynksShow?Math.round(Math.max(0,Math.sin(artFrame*.2+1.4))*5):0;
+ if(drawPartyPixel('Bianca',x,y-hop,65,!!lynksShow)&&Math.hypot(x-center[0],y-center[1])<78)hat(x,y-hop-65,'#f0c477',1.05);
 }
 function drawScene(){
  ctx.save();decorations();
@@ -301,7 +303,7 @@ function greet(name){
  const messages=greetings.filter(([guestName])=>!name||guestName===name).map(([guestName,message])=>{
   const key=guestName==='Dr Nick'?'Dr-Nick':guestName==='Science Melon'?'Science-Melon':guestName;
   const im=guestName==='Bianca’s Mum'?mumArt:guestName==='Rory'?partyRory:guestName==='Dragon'?birthdayDragon:readySprite(key);
-  const src=im?.src||'';
+  const px=partyPixel(im,guestName==='Dragon'?48:guestName==='Rory'?56:88);const src=px?px.toDataURL('image/png'):(im?.src||'');
   return '<div class="melon-dialogue" style="display:flex;align-items:center;gap:16px;padding:12px 0"><img alt="'+guestName+'" src="'+src+'" style="width:100px;height:175px;object-fit:contain;image-rendering:crisp-edges;image-rendering:pixelated;flex:none"><div class="melon-speech"><strong>'+guestName+'</strong><p>'+message+'</p></div></div>';
  }).join('');
  show('<small>29 DECEMBER · BIRTHDAY RESIDENT</small><h2>'+(name||'Happy birthday, Bianca!')+'</h2>'+messages+'<button onclick="closeModal()">Back to the party</button>');
