@@ -62,6 +62,26 @@ jobs:
           page.write_text(html)
           PY
 
+      - name: Generate development app icons
+        run: |
+          python3 -m pip install Pillow
+          python3 - <<'PY'
+          from PIL import Image, ImageDraw
+          im = Image.new('RGB', (32,32), '#242b40')
+          d = ImageDraw.Draw(im)
+          d.rectangle((0,25,31,31), fill='#a9c2d0')
+          for x,y in [(3,5),(27,8),(16,3),(5,19),(28,22)]:
+              d.point((x,y), fill='#ffffff')
+          d.polygon([(7,17),(7,6),(13,11),(19,11),(25,6),(25,22),(21,26),(11,26),(7,22)], fill='#f6f1e7')
+          d.polygon([(9,9),(9,14),(13,12)],fill='#c7a8a8')
+          d.polygon([(23,9),(23,14),(19,12)],fill='#c7a8a8')
+          d.rectangle((10,16,13,18),fill='#5095d0')
+          d.rectangle((19,16,22,18),fill='#5095d0')
+          d.rectangle((15,20,16,21),fill='#ad7882')
+          for size in (192,512):
+              im.resize((size,size),Image.Resampling.NEAREST).save(f'site/dev/app-icon-{size}.png')
+          PY
+
       - name: Configure Pages
         uses: actions/configure-pages@v5
 
