@@ -300,7 +300,7 @@ function greet(name){
  const messages=greetings.filter(([guestName])=>!name||guestName===name).map(([guestName,message])=>{
   const key=guestName==='Dr Nick'?'Dr-Nick':guestName==='Science Melon'?'Science-Melon':guestName;
   const im=partySource(guestName);const src=im?.src||'';
-  return '<div class="melon-dialogue" style="display:flex;align-items:center;gap:16px;padding:12px 0"><img alt="'+guestName+'" src="'+src+'" style="width:100px;height:175px;object-fit:contain;image-rendering:crisp-edges;image-rendering:pixelated;flex:none"><div class="melon-speech"><strong>'+guestName+'</strong><p>'+message+'</p></div></div>';
+  return '<div class="melon-dialogue" style="display:flex;align-items:center;gap:16px;padding:12px 0"><img alt="'+guestName+'" src="'+src+'" style="width:70px;height:110px;object-fit:contain;image-rendering:crisp-edges;image-rendering:pixelated;flex:none"><div class="melon-speech"><strong>'+guestName+'</strong><p>'+message+'</p></div></div>';
  }).join('');
  show('<small>29 DECEMBER · BIRTHDAY RESIDENT</small><h2>'+(name||'Happy birthday, Bianca!')+'</h2>'+messages+'<button onclick="closeModal()">Back to the party</button>');
 }
