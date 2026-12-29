@@ -252,14 +252,14 @@ const mumArt=new Image();mumArt.src='data:image/png;base64,iVBORw0KGgoAAAANSUhEU
 function mumSprite(x,y){
  if(!mumArt.complete||!mumArt.naturalWidth)return false;
  actorShadow(x,y,7);ctx.imageSmoothingEnabled=false;
- ctx.drawImage(mumArt,Math.round(x-5.5),Math.round(y-38),11,38);return true;
+ ctx.drawImage(mumArt,Math.round(x-7),Math.round(y-49),14,49);return true;
 }
 function guest(g){
  const index=guests.indexOf(g),melon=g.name==='Science Melon',n=g.name==='Dr Nick'?'Dr-Nick':g.name;
  danceActor(g.x,g.y,index*.83,melon?'melon':'human',dancing=>{
-  ctx.save();ctx.translate(g.x,g.y);ctx.scale(1.3,1.3);ctx.translate(-g.x,-g.y);
+  ctx.save();ctx.translate(g.x,g.y);const scale=g.name==='Bianca’s Mum'?1:1.3;ctx.scale(scale,scale);ctx.translate(-g.x,-g.y);
   const ready=g.name==='Bianca’s Mum'?mumSprite(g.x,g.y):melon?residentSprite(g.name,g.x,g.y):humanSprite(n,g.x,g.y,g.h,dancing);
-  if(ready)hat(g.x,g.y-g.h,g.color);ctx.restore();
+  if(ready)hat(g.x,g.y-(g.name==='Bianca’s Mum'?49:g.h),g.color);ctx.restore();
  });
 }
 function rory(x,y,player=false){
@@ -298,7 +298,7 @@ function greet(name){
   const key=guestName==='Dr Nick'?'Dr-Nick':guestName==='Science Melon'?'Science-Melon':guestName;
   const im=guestName==='Bianca’s Mum'?mumArt:guestName==='Rory'?partyRory:readySprite(key);
   const src=im?.src||'';
-  return '<div class="melon-dialogue" style="display:flex;align-items:center;gap:16px;padding:12px 0"><img alt="'+guestName+'" src="'+src+'" style="width:84px;height:120px;object-fit:contain;image-rendering:pixelated;flex:none"><div class="melon-speech"><strong>'+guestName+'</strong><p>'+message+'</p></div></div>';
+  return '<div class="melon-dialogue" style="display:flex;align-items:center;gap:16px;padding:12px 0"><img alt="'+guestName+'" src="'+src+'" style="width:80px;height:140px;object-fit:contain;image-rendering:crisp-edges;image-rendering:pixelated;flex:none"><div class="melon-speech"><strong>'+guestName+'</strong><p>'+message+'</p></div></div>';
  }).join('');
  show('<small>29 DECEMBER · BIRTHDAY RESIDENT</small><h2>'+(name||'Happy birthday, Bianca!')+'</h2>'+messages+'<button onclick="closeModal()">Back to the party</button>');
 }
