@@ -15,7 +15,7 @@ const center=[358,275], guests=[
  {name:'Steph',x:394,y:309,h:30,color:'#9a7bca'},
  {name:'Dr Nick',x:410,y:291,h:33,color:'#e4bf70'},
  {name:'Science Melon',x:401,y:266,h:29,color:'#d68baf'},
- {name:'Bianca’s Mum',x:358,y:259,h:32,color:'#e6a5d9'}
+ {name:'Bianca’s Mum',x:358,y:266,h:38,color:'#e6a5d9'}
 ];
 const palette=['#e3a5ba','#f0bf76','#9e93d4','#8fc3c1','#e5d5be'];
 const rect=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
@@ -248,13 +248,11 @@ function danceActor(x,y,phase,kind,draw){
  draw(true);
  ctx.restore();
 }
+const mumArt=new Image();mumArt.src='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABQAAABGCAMAAAD7EUTDAAAAYFBMVEUoHB4IBARKMTHrl2gfFhccFBSeak1hFBNrSTbSc1BrSkZsY2DZrYdrXhKWXDesiGr8z59PNShXOS6jamD///+yq3qzkWlwSzqUWz7Qq4f//3/5ypQ/T09mREOAUD2Pclzz0XpFAAAAIHRSTlP9A/3+W532C/f+/QvyDP/3/1maEgELo6EinAJaEK6njODZ/fUAAAG0SURBVHjarZPpdqMwDIWv5QXjEChJm26zvP9bzpUcwGU4zfwYHRb7Q7sFHOXZuRe8f36enOt0D95cvw+p5DKlSqHsx+CBnAXTZJTww908picKX8mdq/k85OHJe9IhpdnMX9zvIZGZDNMCb4Pf5JVOwXwGhT2v3iefCBQqSaPdfJj51UHVqvQ+nx3AFK7THfBOF/PJ5C+pr+JTfuMe5uI2ahj1mj9qRfqYs0UTelxg5645+crO9y5RfknCmOT1rYEXyRo/i8zaSIVBRGqaRSRWzVCKwDQTRMrJdbi6nwIKTbMuhNlTsxgUasMWah7sO1Un0S+QQBjF1JBHvnQdG1ht9SLEAlZ+CAOc7CAjIewZIyH+I8SxZkAaa5VieaQEDeR9q8adwwnJj0tJgt6PWmYAD0caRTv3mGUrIOfozoTz1g8N1RHqMe9gd4erT7nD0GqycXZGoWleC+URDEfmoU5I2/vv4ZF5/I8QC5RD2Fqv5g8gjsy/g51C2Rj4I+HUpPQIonwZumiBdkP/N5QNtrOwwFK2Mu2MdRR3ojByolevZTLNjqumzqytxxonxOrUYFzSC6vPPz6qDjdcfJE+AAAAAElFTkSuQmCC';
 function mumSprite(x,y){
- ctx.save();ctx.translate(x,y);
- rect(-7,-15,14,10,'#24232c');rect(-6,-5,5,5,'#25232a');rect(1,-5,5,5,'#25232a');
- rect(-9,-24,18,12,'#e4cf9e');rect(-7,-29,14,17,'#f0d9aa');rect(-7,-26,14,12,'#eab49b');
- rect(-9,-27,18,3,'#25232a');rect(-8,-24,3,8,'#e4cf9e');rect(5,-24,3,8,'#e4cf9e');
- rect(-4,-22,2,2,'#52646a');rect(2,-22,2,2,'#52646a');rect(-1,-17,3,2,'#994e50');
- rect(-9,-13,18,9,'#292832');rect(-10,-12,3,7,'#292832');rect(7,-12,3,7,'#292832');ctx.restore();return true;
+ if(!mumArt.complete||!mumArt.naturalWidth)return false;
+ actorShadow(x,y,7);ctx.imageSmoothingEnabled=false;
+ ctx.drawImage(mumArt,Math.round(x-5.5),Math.round(y-38),11,38);return true;
 }
 function guest(g){
  const index=guests.indexOf(g),melon=g.name==='Science Melon',n=g.name==='Dr Nick'?'Dr-Nick':g.name;
