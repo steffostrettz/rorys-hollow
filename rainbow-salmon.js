@@ -148,7 +148,7 @@
       show('<section class="salmon-card"><small>SUNDAY RESIDENT</small>'+intro('Darling, you’ve already had your rainbow this Sunday. See you next week!')+'<div class="salmon-history"><p>'+q.fact+'</p><a href="'+q.source+'" target="_blank" rel="noopener noreferrer">Read the history</a></div></section>');
       return;
     }
-    show('<section class="salmon-card"><small>SUNDAY RESIDENT</small>'+intro('Hello darling. Fancy a bit of queer history?')+
+    show('<section class="salmon-card"><small>SUNDAY RESIDENT</small>'+intro("Hello, I'm the Gay Rainbow Salmon. Thanks for not eating me. Answer correctly and I'll grant you a superpower for 12 hours.")+
       '<p><strong>'+q.question+'</strong></p><div class="salmon-choices">'+q.options.map((o,i)=>'<button type="button" data-salmon-answer="'+i+'">'+o+'</button>').join('')+
       '</div><p id="salmonFeedback" role="status" aria-live="polite"></p></section>');
     $('content').querySelectorAll('[data-salmon-answer]').forEach(btn=>btn.onclick=()=>answer(Number(btn.dataset.salmonAnswer),btn));
