@@ -11,6 +11,8 @@ B.markMet('Fish');B.markMet('Fish');assert.equal(saves,1);B.open(2);assert(html.
 state.simpleHollow.discoveries.push('Met Shaz');B.open(2);assert(html.includes('sprite-Shaz.png'));
 state.cropSeeds['Tomato seed']=3;state.items=['Magic ring','Monster Munch'];B.open();assert(html.includes('×3')&&html.includes('Monster Munch')&&!html.includes('Magic ring'));
 B.open(1);assert(html.includes('Magic ring')&&!html.includes('Monster Munch')&&html.includes('ringHome()'));
+state.outOfTime=7;state.busQuest=4;B.open();assert(html.includes('Jetpack')&&html.includes('Shrinking potion')&&html.includes('Pickled onion ice cream'));
+state.outOfTime=9;state.busQuest=5;B.open();assert(!html.includes('Jetpack')&&!html.includes('Pickled onion ice cream'));B.open(1);assert(html.includes('Unlimited Time Machine trips'));
 const script=fs.readFileSync('preview/interiors-out-of-time.js','utf8');
 const tend=script.slice(script.indexOf('function tend('),script.indexOf('\n',script.indexOf('function tend(')));
 c.beds=Array.from({length:6},(_,i)=>({name:String(i)}));vm.runInContext(tend,c);

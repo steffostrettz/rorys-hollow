@@ -57,12 +57,18 @@ const empty=message=>'<p class="bag-empty">'+esc(message)+'</p>';
 function usables(){
  let content=crops.map((n,i)=>seedCount(i)>0?row(n.toLowerCase()+'-seed.png',n+' seeds','Plant at the allotment','<b class="bag-count">×'+esc(seedCount(i))+'</b>'):'').join('');
  for(const n of heldItems().filter(n=>usableItems.has(n)))content+=row(itemIcon(n),n,'In your bag');
+ // Quest tools are granted through existing quest flags, rather than s.items.
+ const stage=Number(s.outOfTime)||0, bus=Number(s.busQuest)||0;
+ if([5,6,7].includes(stage))content+=row('shrinking-potion/shrinking-potion-icon.png','Shrinking potion','Use at the buried key');
+ if(stage===7)content+=row('jetpack.png','Jetpack','Use in the underground maze');
+ if(bus===2&&!heldItems().includes('Timetable'))content+=row(pixel('reward'),'Sarah’s timetable','Return to Sarah');
+ if(bus===4&&!heldItems().includes('Pickled onion ice cream'))content+=row('boot-ice-cream.png','Pickled onion ice cream','Give to Sarah');
  if(!content)content=empty('No usable items yet. Visit Hagen Das Boot for seeds.');
  return content;
 }
 function rewards(){
  let content=heldItems().filter(n=>!usableItems.has(n)).map(n=>row(itemIcon(n),n,n==='Magic ring'?'Return to the cottage':'Collected',n==='Magic ring'?'<button type="button" class="bag-use" onclick="ringHome()">Use</button>':'')).join('');
- if(s.outOfTime===9&&!heldItems().includes('Unlimited Time Machine trips'))content+=row(pixel('reward'),'Unlimited Time Machine trips','Unlocked');
+ if(Number(s.outOfTime)===9&&!heldItems().includes('Unlimited Time Machine trips'))content+=row(pixel('reward'),'Unlimited Time Machine trips','Unlocked');
  return content||empty('Rewards and keepsakes appear here as you earn them.');
 }
 function peoplePage(){const met=metPeople();return met.length?met.map(([n,img,place])=>row(img,n,place)).join(''):empty('Meet someone in the village to add them to your book.');}
