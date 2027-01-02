@@ -137,7 +137,7 @@ function open(i=0){
  tab=Math.max(0,Math.min(3,Number(i)||0));const pages=[usables,rewards,peoplePage,produce];
  show('<section class="bianca-bag"><div class="bag-tabs" role="tablist" aria-label="Bag categories">'+labels.map((label,j)=>'<button type="button" id="bag-tab-'+j+'" role="tab" aria-selected="'+(tab===j)+'" aria-controls="bag-page" onclick="Bag.open('+j+')">'+label+'</button>').join('')+'</div><div class="bag-spread"><aside class="bag-player"><div class="bag-heading"><h2>'+icon(pixel('bag'))+'Bianca’s<br>bag</h2></div><div class="bag-portrait"><img class="bag-bianca" src="sprite-Bianca.png" alt="Bianca, full body"><div class="bag-floor" aria-hidden="true"></div></div><span class="bag-gold">◉ '+esc(Number(s.gold||0).toLocaleString())+' gold</span></aside><div class="bag-leaf"><section id="bag-page" class="bag-page" role="tabpanel" aria-labelledby="bag-tab-'+tab+'"><h3>'+['In your bag','Your rewards','People you’ve met','Harvest sticker book'][tab]+'</h3>'+pages[tab]()+'</section><div class="bag-foot"><span>Page '+(tab+1)+' of 4</span><button type="button" onclick="Simple.discoveries()">Discoveries</button></div></div><span class="bag-ribbon" aria-hidden="true"></span></div></section>');
 }
-window.Bag={open,markMet,recordHarvest};
+window.Bag={open,markMet,recordHarvest,registerResident(name,img,place){if(!names.has(name)){names.add(name);residents.push([name,img,place]);}}};
 const nav=document.querySelector('nav button[onclick="Simple.collection()"]');
 if(nav){nav.innerHTML='<img class="bag-nav-icon" src="'+pixel('bag')+'" alt="">Bag';nav.setAttribute('aria-label','Open Bianca’s bag');}
 inventory=()=>open();Simple.collection=()=>open();
