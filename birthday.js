@@ -296,6 +296,7 @@ const near=()=>active()&&!room&&Math.hypot(ax-center[0],ay-center[1])<47;
 const greetings=['Fish','Shaz','Sarah','Steph','Dr Nick','Science Melon','Heather','Rory','Dragon'].map(name=>[name,name==='Heather'?'Happy birthday darling! Vienetta is in the freezer ready to go.':'Happy birthday!']);
 function greet(name){
  if(!active()||room)return;
+ for(const [guestName] of greetings)if(!name||guestName===name)window.Bag?.markMet(guestName);
  const messages=greetings.filter(([guestName])=>!name||guestName===name).map(([guestName,message])=>{
   const key=guestName==='Dr Nick'?'Dr-Nick':guestName==='Science Melon'?'Science-Melon':guestName;
   const im=partySource(guestName);const src=im?.src||'';
@@ -322,3 +323,4 @@ C.onclick=e=>{
 $('interact').onclick=()=>near()&&s.started?greet():oldInteract();
 window.Birthday={active,activeAt,drawScene,near,guests:guests.map(g=>g.name),forced,endShow:endLynksShow};
 })();
+
